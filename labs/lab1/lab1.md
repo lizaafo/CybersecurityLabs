@@ -4,7 +4,7 @@
 **Course:** Introduction to AI-Based Cybersecurity (HIT)<br>
 **Student:** Elizabetha Afonin<br>
 **Submission Date:** 28 October 2026<br>
-**Last Reviewed:** 4 November 2026<br>
+**Last Reviewed:** 28 November 2026 — targeted review of the primary case report, Unit 42 update, and QNAP advisories.<br>
 
 ---
 
@@ -49,6 +49,10 @@ The original honeypot analysis remains the case study. Later reporting changes t
 **CVE distinction:** CVE-2026-109619 concerns worker-global state retaining pointers into released request memory, leading to use-after-free when later request handling accesses that state. Its PHP advisory lists the same fixed branch releases as 109618. [9] KEV inclusion supports exploitation of both CVEs globally, while the selected packet-to-process report specifically establishes the 109618 chain. Do not infer that every observed attack exploited both bugs.
 
 **PAN-OS remediation:** The vendor advisory marks exploitation maturity **ATTACKED**, urgency **Highest**, and CVSS v4.0 severity **9.2 Critical**. It lists branch-specific fixed builds, including 11.1.7-h12, 11.1.16-h4, 11.2.16-h1, and 12.1.10-h3. These are examples for their respective release paths, not interchangeable upgrade targets. Check the advisory's exact version matrix and supported upgrade path. Remove public management access, restrict it to trusted internal addresses, and apply the applicable vendor fix. [14]
+
+### November security update — reviewed 28 November 2026
+
+Unit 42's 19 November update reports that PHP released fixes for 18 security vulnerabilities, including seven rated Critical. The PHP maintainers noted that the critical attack paths generally require non-default configurations or uncommon setups. This update reinforces the need to review current PHP and product-vendor advisories when selecting a patched release. The October versions listed above identify the initial PHP2Shell fixes. The November update provides additional remediation context; the ATT&CK mapping in this report remains grounded in the documented 24 October honeypot observations. [7]
 
 ## 3. Attack Flow
 
@@ -184,7 +188,7 @@ I learned to separate a vulnerable configuration, an exploitation attempt, and c
 * **[4]** MITRE ATT&CK. *T1033 — System Owner/User Discovery*. [https://attack.mitre.org/techniques/T1033/](https://attack.mitre.org/techniques/T1033/)
 * **[5]** MITRE ATT&CK. *T1082 — System Information Discovery*. [https://attack.mitre.org/techniques/T1082/](https://attack.mitre.org/techniques/T1082/)
 * **[6]** MITRE ATT&CK. *T1071.001 — Application Layer Protocol: Web Protocols*. [https://attack.mitre.org/techniques/T1071/001/](https://attack.mitre.org/techniques/T1071/001/)
-* **[7]** Palo Alto Networks Unit 42. *Threat Brief: Critical Vulnerabilities in PHP (CVE-2026-109618, CVE-2026-109619)* (updated 29 Oct 2026; includes the 25 Oct retraction). [https://unit42.paloaltonetworks.com/cve-2026-109618-cve-2026-109619/](https://unit42.paloaltonetworks.com/cve-2026-109618-cve-2026-109619/)
+* **[7]** Palo Alto Networks Unit 42. *Threat Brief: Critical Vulnerabilities in PHP (CVE-2026-109618, CVE-2026-109619)* (updated 19 Nov 2026; includes the 25 Oct retraction). Rechecked 28 Nov 2026. [Threat brief](https://unit42.paloaltonetworks.com/cve-2026-109618-cve-2026-109619/)
 * **[8]** PHP project. *RCE via OOM corruption — GHSA-w8hw-w9fx-j79w / CVE-2026-109618* (21 Oct 2026). [Official PHP advisory](https://github.com/php/php-src/security/advisories/GHSA-w8hw-w9fx-j79w)
 
 Additional sources below and updated source [7] were accessed on **4 November 2026**. CISA's official GitHub feed was used because the catalog website returned HTTP 403 during this review.
