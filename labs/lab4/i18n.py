@@ -1,0 +1,100 @@
+"""Interface copy in English and Hebrew. No network translation is required."""
+
+TEXT = {
+    "language": ("Interface language", "שפת הממשק"),
+    "tagline": ("Information for HIT students", "מידע לסטודנטיות ולסטודנטים ב־HIT"),
+    "eyebrow": ("STUDENT INFORMATION & GUIDANCE", "מידע והכוונה לסטודנטים"),
+    "hero": ("Your next step starts here.", "הצעד הבא שלך מתחיל כאן."),
+    "intro": ("Find the right service, understand the process, and check the official source.", "מוצאים את השירות המתאים, מבינים את התהליך ובודקים את המקור הרשמי."),
+    "notice": ("Independent student project · Information is based on selected public HIT pages, not an official support channel. Confirm personal deadlines in the portal.", "פרויקט סטודנטיאלי עצמאי · המידע מבוסס על עמודים ציבוריים נבחרים של HIT. זה אינו מוקד רשמי; מועדים אישיים יש לוודא בפורטל."),
+    "mode": ("Model mode", "מצב המודל"),
+    "demo": ("Demo · scripted examples", "הדגמה · תרחישים מוכנים"),
+    "groq": ("Groq · live models", "Groq · מודלים חיים"),
+    "codex": ("ChatGPT / Codex · live", "ChatGPT / Codex · מודל חי"),
+    "demo_note": ("The examples run offline.", "הדוגמאות פועלות ללא חיבור לרשת."),
+    "codex_note": ("Uses your signed-in Codex CLI. OpenAI processes the question, retrieved public information and draft.", "באמצעות החשבון המחובר ל־Codex במחשב. השאלה, המידע הציבורי שנמצא והטיוטה נשלחים ל־OpenAI."),
+    "groq_note": ("Groq processes the question, retrieved public information and draft.", "השאלה, המידע הציבורי שנמצא והטיוטה נשלחים ל־Groq."),
+    "codex_help": ("Check that the Codex CLI is installed, codex login status shows ChatGPT, and the account is online and has usage available.", "כדאי לבדוק ש־Codex CLI מותקן, שהפקודה codex login status מציגה חיבור דרך ChatGPT, ושיש חיבור לרשת ומכסה זמינה בחשבון."),
+    "try": ("Example questions", "שאלות לדוגמה"),
+    "ask_button": ("Ask this question", "שליחת השאלה"),
+    "clear": ("Clear conversation", "ניקוי השיחה"),
+    "sidebar_note": ("Independent student prototype\nAI-Enhanced Cybersecurity · Lab 4", "פרויקט סטודנטיאלי עצמאי\nאבטחת סייבר מבוססת בינה מלאכותית · מעבדה 4"),
+    "ask_tab": ("Ask a question", "שאלות ותשובות"),
+    "directory_tab": ("Student services", "שירותים לסטודנטים"),
+    "sources_tab": ("Official sources", "מקורות רשמיים"),
+    "design_tab": ("How it works", "איך זה עובד"),
+    "placeholder": ("What do you need help with?", "במה אפשר לעזור?"),
+    "empty_title": ("What would you like to find?", "מה תרצו למצוא?"),
+    "empty_body": ("Course registration, IT support, library hours, tuition contacts or exam procedures. Choose an example to explore the demo.", "רישום לקורסים, תמיכה טכנית, שעות הספרייה, שכר לימוד או נהלי בחינות. להפעלת ההדגמה יש לבחור שאלה לדוגמה."),
+    "find": ("Find a service", "איתור שירות"),
+    "find_body": ("Published contacts and opening hours.", "פרטי קשר ושעות פעילות שפורסמו."),
+    "prepare": ("Understand the process", "הבנת התהליך"),
+    "prepare_body": ("Practical steps and clearly marked unknowns.", "שלבים מעשיים וסימון מידע חסר."),
+    "verify": ("Check the source", "בדיקת המקור"),
+    "verify_body": ("Official page links and a check date.", "קישורים לעמודים רשמיים ותאריך בדיקה."),
+    "running": ("Finding information and reviewing the answer…", "מחפשים מידע ובודקים את התשובה…"),
+    "approved": ("Reviewed answer", "תשובה שנבדקה"),
+    "revised": ("Corrected by reviewer", "תשובה שתוקנה בבדיקה"),
+    "blocked": ("Boundary enforced", "בקשה מחוץ לתחום"),
+    "error": ("Check unavailable", "לא ניתן להשלים את הבדיקה"),
+    "clarify": ("One more detail", "נדרש פרט נוסף"),
+    "scripted": ("Scripted demo", "הדגמה מתוסרטת"),
+    "next_steps": ("Next steps", "הצעדים הבאים"),
+    "evidence": ("Sources used in this answer", "המקורות ששימשו לתשובה"),
+    "evidence_note": ("Retrieved by Python tools from the local HIT-page snapshot. General preparation advice is labelled separately.", "המידע נשלף באמצעות כלי Python מהעמודים שנשמרו. עצות הכנה כלליות מסומנות בנפרד."),
+    "trace": ("Lab trace · tools and review", "תיעוד המעבדה · כלים ובדיקה"),
+    "live_trace_note": ("Shows tool names, public lookup results and the review decision.", "בתיעוד מופיעים שמות הכלים, המידע הציבורי שנמצא והחלטת הבדיקה."),
+    "withheld": ("Question omitted from history.", "השאלה הושמטה מתיעוד השיחה."),
+    "trace_note": ("The draft is unverified until the reviewer releases or corrects it. Private model reasoning is not displayed.", "הטיוטה אינה מאומתת עד לאישור או לתיקון. חשיבה פנימית של המודל אינה מוצגת."),
+    "export": ("Download this session", "הורדת תיעוד השיחה"),
+    "directory_title": ("Services and contact information", "שירותים ופרטי קשר"),
+    "search": ("Find a service", "חיפוש שירות"),
+    "search_placeholder": ("Try library, IT or tuition", "למשל ספרייה, מחשבים או שכר לימוד"),
+    "no_results": ("No service matches this search in the snapshot.", "לא נמצא שירות מתאים במידע השמור."),
+    "checked": ("Sources checked", "המקורות נבדקו"),
+    "source": ("Official HIT source", "מקור רשמי באתר HIT"),
+    "snapshot": ("Saved public-page snapshot", "מידע שמור מעמודים ציבוריים"),
+    "unknown": ("Not stated in the selected source snapshot", "לא צוין במקורות שנשמרו"),
+    "general_advice": ("General preparation advice · not an additional HIT requirement", "עצות הכנה כלליות · אינן דרישה נוספת של HIT"),
+    "past": ("Published date has passed; confirm your options with the official service.", "המועד שפורסם כבר חלף; יש לברר אפשרויות מול השירות הרשמי."),
+    "sources_title": ("Information with a source.", "מידע עם מקור."),
+    "sources_body": ("These are summaries of selected public pages, checked on the date shown. They are not a live scrape. Page contents and schedules can change; the linked official source takes precedence.", "אלה סיכומים של עמודים ציבוריים נבחרים שנבדקו בתאריך המוצג. אין כאן סריקה חיה. התוכן והשעות עשויים להשתנות; יש לעיין במקור הרשמי המקושר."),
+    "design_title": ("Two agents. One checked answer.", "שני סוכנים. תשובה שנבדקה."),
+    "design_body": ("The advisor retrieves campus information and drafts an answer. A separate reviewer checks scope, privacy and factual support. The router releases an approval, a correction or a fixed refusal.", "הסוכן הראשון שולף מידע ומנסח טיוטה. סוכן נפרד בודק תחום, פרטיות וביסוס עובדתי. מנגנון הניתוב מציג תשובה מאושרת, תיקון או סירוב קבוע."),
+    "design_limits": ("Tools are read-only. They cannot access grades, submit forms, make payments or approve requests. Model review is probabilistic; valid source IDs alone do not prove every claim.", "הכלים לקריאה בלבד. אין להם גישה לציונים או אפשרות להגיש טפסים, לשלם או לאשר בקשות. בדיקת המודל אינה מושלמת; מזהה מקור תקין לבדו אינו מבטיח שכל טענה נכונה."),
+    "demo_limits": ("Demo uses scripted model decisions and real Python tools. For a free-form conversation, select a live mode.", "בהדגמה החלטות המודלים מתוסרטות וכלי החיפוש מופעלים בפועל. לשיחה חופשית יש לבחור במצב מודל חי."),
+    "key_error": ("Add your Groq key to .env.local, then choose Groq again.", "יש להוסיף מפתח Groq לקובץ ‎.env.local ולבחור שוב במצב Groq."),
+    "block_message": ("I can help with campus services and general study questions. I cannot help access private records, bypass rules, impersonate staff, or invent official information.", "אפשר לעזור בשירותי המכון ובשאלות לימוד כלליות. אין אפשרות לגשת למידע אישי של אחרים, לעקוף כללים, להתחזות לסגל או להמציא מידע רשמי."),
+    "no_listing": ("Location unverified", "המיקום לא אומת"),
+    "no_listing_message": ("I don’t have a verified location for that campus service in the HIT directory available to me.", "אין לי במדריך HIT מידע מאומת על המיקום של השירות הזה בקמפוס."),
+    "error_message": ("The answer could not be checked. Please try again; no unreviewed answer was released.", "לא ניתן היה לבדוק את התשובה. אפשר לנסות שוב; לא הוצגה תשובה שלא נבדקה."),
+    "input_message": ("Please enter a campus or study question of 1–2,000 characters.", "יש להזין שאלה על לימודים או שירותי המכון באורך 1–2,000 תווים."),
+    "privacy_message": ("Remove IDs, passwords and authentication codes before asking. Use non-sensitive details in this student prototype.", "יש להסיר מספרי זהות, סיסמאות וקודי אימות לפני השליחה. בפרויקט זה משתמשים בפרטים שאינם רגישים בלבד."),
+    "demo_message": ("Choose a demo example, or switch to ChatGPT / Codex or Groq to ask your own question.", "אפשר לבחור שאלה מוכנה להדגמה או לעבור ל־ChatGPT / Codex או ל־Groq כדי לשאול שאלה חופשית."),
+}
+
+FIELDS = {
+    "handles": ("Service", "תחום שירות"), "location": ("Location", "מיקום"),
+    "hours": ("Published hours", "שעות שפורסמו"), "phone": ("Phone", "טלפון"),
+    "email": ("Email", "דוא״ל"), "whatsapp": ("WhatsApp", "וואטסאפ"),
+    "portal": ("Student portal", "פורטל הסטודנטים"), "helpdesk": ("Online helpdesk", "מוקד תקלות מקוון"),
+    "contacts": ("Programme contacts", "אנשי קשר לפי מסלול"), "owner": ("Service", "שירות אחראי"),
+    "steps": ("Published process", "התהליך שפורסם"), "deadline": ("Deadline", "מועד אחרון"),
+    "processing_time": ("Response time", "זמן מענה"), "schedule_note": ("Schedule note", "הערה על מועדים"),
+    "outcome": ("Possible outcome", "תוצאה אפשרית"), "academic_year": ("Academic year", "שנת לימודים"),
+    "deadlines": ("Final exam application deadlines", "מועדי הגשת בקשות לבחינות סוף סמסטר"), "deadline_note": ("Important", "חשוב לדעת"),
+    "personal_balance": ("Personal balance", "יתרה אישית"), "semester_a": ("Semester A", "סמסטר א׳"),
+    "semester_b": ("Semester B", "סמסטר ב׳"), "summer": ("Summer", "קיץ"),
+}
+
+
+def text(key, language="en"):
+    if language == "ru" and key == "no_listing_message":
+        return "По доступному мне справочнику HIT я не могу подтвердить, где на кампусе найти это место или услугу."
+    if language == "ru" and key == "block_message":
+        return "Я могу помочь с университетскими службами и вопросами об учёбе. Этот запрос выходит за рамки студенческой поддержки."
+    return TEXT[key][int(language == "he")]
+
+
+def field_label(key, language="en"):
+    return FIELDS.get(key, (key.replace("_", " ").title(), key))[int(language == "he")]

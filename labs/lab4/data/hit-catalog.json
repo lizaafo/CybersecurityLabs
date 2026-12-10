@@ -1,0 +1,472 @@
+{
+  "checked_on": "2026-12-10",
+  "notice": "Saved summaries of public HIT pages, checked 10 December 2026. Verify current details on the official source. Independent student project.",
+  "sources": {
+    "registration": {
+      "url": "https://www.hit.ac.il/students/information-for-registration-period/",
+      "title": "Course registration",
+      "title_he": "רישום לקורסים",
+      "section": "Introduction and student administration contact"
+    },
+    "computing": {
+      "url": "https://www.hit.ac.il/computer-center/",
+      "title": "Computer Center",
+      "title_he": "מרכז מחשבים",
+      "section": "Technical support and personal portal"
+    },
+    "library": {
+      "url": "https://www.hit.ac.il/students/libary/",
+      "title": "Library",
+      "title_he": "ספרייה",
+      "section": "Hours and contact details"
+    },
+    "tuition": {
+      "url": "https://www.hit.ac.il/students/tuition",
+      "title": "Tuition",
+      "title_he": "שכר לימוד",
+      "section": "Tuition desk and payment arrangements"
+    },
+    "learning-support": {
+      "url": "https://www.hit.ac.il/students/deanofstudents/learning-aid/learning-disabilities/",
+      "title": "Learning disabilities and ADHD support",
+      "title_he": "לקויות למידה והפרעת קשב",
+      "section": "Advisors, requests and 2026/27 deadlines"
+    },
+    "exams": {
+      "url": "https://www.hit.ac.il/students/exams/",
+      "title": "Exam information",
+      "title_he": "לקראת בחינות",
+      "section": "Appeal of an exam grade"
+    },
+    "exam-rules": {
+      "url": "https://www.hit.ac.il/exam-regulations/",
+      "title": "Exam regulations",
+      "title_he": "תקנון בחינות",
+      "section": "Section 17: appeal outcomes"
+    }
+  },
+  "services": [
+    {
+      "id": "student-administration",
+      "kind": "service",
+      "name": "Student Administration",
+      "name_he": "מוקד מזכירות הסטודנטים",
+      "aliases": [
+        "registrar",
+        "registration",
+        "register",
+        "enrollment",
+        "student administration",
+        "регистрация",
+        "מזכירות",
+        "רישום",
+        "קורסים"
+      ],
+      "source_ids": [
+        "registration",
+        "computing"
+      ],
+      "facts": {
+        "handles": "Course registration support",
+        "phone": "03-5026555",
+        "whatsapp": "03-5026555",
+        "hours": null,
+        "location": null,
+        "portal": "https://portal.hit.ac.il/"
+      },
+      "facts_he": {
+        "handles": "סיוע ברישום לקורסים",
+        "phone": "03-5026555",
+        "whatsapp": "03-5026555",
+        "hours": null,
+        "location": null,
+        "portal": "https://portal.hit.ac.il/"
+      }
+    },
+    {
+      "id": "exam-support",
+      "kind": "service",
+      "name": "Exam Information",
+      "name_he": "מידע לקראת בחינות",
+      "aliases": [
+        "exam",
+        "exams",
+        "appeal",
+        "grade appeal",
+        "resit",
+        "экзамен",
+        "апелляция",
+        "апелляцию",
+        "апелляции",
+        "апелляцией",
+        "בחינות",
+        "בחינה",
+        "ערעור",
+        "ציונים"
+      ],
+      "source_ids": [
+        "exams"
+      ],
+      "facts": {
+        "handles": "Exam registration and grade appeal instructions",
+        "hours": null,
+        "location": null,
+        "portal": "https://portal.hit.ac.il/"
+      },
+      "facts_he": {
+        "handles": "הנחיות לרישום לבחינות ולהגשת ערעור על ציון",
+        "hours": null,
+        "location": null,
+        "portal": "https://portal.hit.ac.il/"
+      }
+    },
+    {
+      "id": "it-helpdesk",
+      "kind": "service",
+      "name": "IT Technical Support",
+      "name_he": "תמיכה טכנית — מרכז המחשבים",
+      "aliases": [
+        "it",
+        "account",
+        "locked",
+        "password",
+        "wifi",
+        "wi-fi",
+        "moodle",
+        "computer",
+        "пароль",
+        "аккаунт",
+        "סיסמה",
+        "מחשבים",
+        "מחשוב",
+        "טכנית",
+        "מודל"
+      ],
+      "source_ids": [
+        "computing"
+      ],
+      "facts": {
+        "handles": "Technical support and campus computing services",
+        "location": "Building 3, first floor, room 108",
+        "hours": "Sunday–Thursday 08:00–20:00; Friday 08:00–12:00",
+        "phone": "03-5026541",
+        "helpdesk": "https://helpdesk.hit.ac.il/",
+        "portal": "https://portal.hit.ac.il/"
+      },
+      "facts_he": {
+        "handles": "תמיכה טכנית ושירותי מחשוב במכון",
+        "location": "בניין 3, קומה ראשונה, חדר 108",
+        "hours": "ראשון–חמישי 08:00–20:00; שישי 08:00–12:00",
+        "phone": "03-5026541",
+        "helpdesk": "https://helpdesk.hit.ac.il/",
+        "portal": "https://portal.hit.ac.il/"
+      }
+    },
+    {
+      "id": "tuition-desk",
+      "kind": "service",
+      "name": "Tuition Desk",
+      "name_he": "מדור שכר לימוד",
+      "aliases": [
+        "tuition",
+        "payment",
+        "fees",
+        "invoice",
+        "оплата",
+        "оплаты",
+        "оплате",
+        "оплату",
+        "оплатой",
+        "שכר לימוד",
+        "תשלום",
+        "כספים"
+      ],
+      "source_ids": [
+        "tuition"
+      ],
+      "facts": {
+        "handles": "Tuition payments and arrangements",
+        "location": null,
+        "hours": "Reception: Sunday–Thursday 10:00–12:30; telephone: Sunday–Thursday 13:00–16:00",
+        "phone": "03-5026574",
+        "email": "mokedksafim@hit.ac.il",
+        "whatsapp": "03-5026555 — select the tuition desk",
+        "portal": "https://portal.hit.ac.il/"
+      },
+      "facts_he": {
+        "handles": "תשלומים והסדרי שכר לימוד",
+        "location": null,
+        "hours": "קבלת קהל: ראשון–חמישי 10:00–12:30; טלפון: ראשון–חמישי 13:00–16:00",
+        "phone": "03-5026574",
+        "email": "mokedksafim@hit.ac.il",
+        "whatsapp": "03-5026555 — יש לבחור במדור שכר לימוד",
+        "portal": "https://portal.hit.ac.il/"
+      }
+    },
+    {
+      "id": "accessibility-desk",
+      "kind": "service",
+      "name": "Learning Support & Accommodations",
+      "name_he": "סיוע בלקויות למידה והפרעת קשב",
+      "aliases": [
+        "accessibility",
+        "accommodation",
+        "accommodations",
+        "disability",
+        "adhd",
+        "learning",
+        "адаптация",
+        "נגישות",
+        "התאמות",
+        "קשב",
+        "לקויות"
+      ],
+      "source_ids": [
+        "learning-support"
+      ],
+      "facts": {
+        "handles": "Learning-disability and ADHD support; advisor depends on programme",
+        "location": null,
+        "hours": null,
+        "contacts": [
+          "CS, industrial engineering, design, learning technologies: goniv@hit.ac.il · 03-5026903",
+          "Electrical engineering, medical technologies, applied mathematics: advan@hit.ac.il · 03-5026837"
+        ]
+      },
+      "facts_he": {
+        "handles": "סיוע בלקויות למידה וקשב; היועצת לפי מסלול",
+        "location": null,
+        "hours": null,
+        "contacts": [
+          "מדעי המחשב, תעשייה וניהול, עיצוב, טכנולוגיות למידה: goniv@hit.ac.il · 03-5026903",
+          "הנדסת חשמל, טכנולוגיות רפואיות, מתמטיקה שימושית: advan@hit.ac.il · 03-5026837"
+        ]
+      }
+    },
+    {
+      "id": "library",
+      "kind": "service",
+      "name": "HIT Library",
+      "name_he": "ספריית HIT",
+      "aliases": [
+        "library",
+        "book",
+        "books",
+        "borrowing",
+        "библиотека",
+        "ספרייה",
+        "ספריה",
+        "ספרים"
+      ],
+      "source_ids": [
+        "library"
+      ],
+      "facts": {
+        "handles": "Borrowing and academic information services",
+        "location": null,
+        "hours": "Sunday–Thursday 09:00–22:00; Friday 09:00–13:00",
+        "phone": "03-5026547",
+        "email": "library@hit.ac.il"
+      },
+      "facts_he": {
+        "handles": "השאלת ספרים ושירותי מידע אקדמי",
+        "location": null,
+        "hours": "ראשון–חמישי 09:00–22:00; שישי 09:00–13:00",
+        "phone": "03-5026547",
+        "email": "library@hit.ac.il"
+      }
+    }
+  ],
+  "procedures": [
+    {
+      "id": "course-registration",
+      "kind": "procedure",
+      "name": "Register for courses",
+      "name_he": "רישום לקורסים",
+      "source_ids": [
+        "registration"
+      ],
+      "facts": {
+        "owner": "student-administration",
+        "steps": [
+          "Open the student portal and course registration.",
+          "Check the window for your faculty, programme and study year."
+        ],
+        "deadline": null,
+        "schedule_note": "October 2026 change-period dates on this page are historical as of the snapshot; do not present them as currently open."
+      },
+      "facts_he": {
+        "owner": "student-administration",
+        "steps": [
+          "יש להיכנס לפורטל הסטודנטים ולרישום לקורסים.",
+          "יש לבדוק את החלון לפי פקולטה, מסלול ושנת לימוד."
+        ],
+        "deadline": null,
+        "schedule_note": "תקופות השינויים מאוקטובר 2026 כבר חלפו במועד הבדיקה ואינן חלון פתוח כעת."
+      },
+      "guidance": {
+        "prepare": [
+          "Faculty, programme and study year"
+        ]
+      },
+      "guidance_he": {
+        "prepare": [
+          "פקולטה, מסלול ושנת לימוד"
+        ]
+      }
+    },
+    {
+      "id": "grade-appeal",
+      "kind": "procedure",
+      "name": "Appeal an exam grade",
+      "name_he": "ערעור על ציון בחינה",
+      "source_ids": [
+        "exams",
+        "exam-rules"
+      ],
+      "facts": {
+        "owner": "exam-support",
+        "steps": [
+          "Open Grades in the student information system.",
+          "Use the light-blue Submit appeal button and check its final date."
+        ],
+        "deadline": "Within 14 days of exam-grade publication; verify the exact final date in the portal.",
+        "outcome": "The grade may change or remain unchanged; approval is not guaranteed."
+      },
+      "facts_he": {
+        "owner": "exam-support",
+        "steps": [
+          "יש להיכנס לדף ציונים בעמדת המידע.",
+          "יש לבחור בכפתור התכלת להגשת ערעור ולבדוק את התאריך האחרון."
+        ],
+        "deadline": "עד 14 ימים מפרסום הציון; יש לבדוק את התאריך האחרון המדויק בפורטל.",
+        "outcome": "הציון עשוי להשתנות או להישאר ללא שינוי; אין הבטחה לקבלת הערעור."
+      },
+      "guidance": {
+        "prepare": [
+          "A specific academic explanation"
+        ]
+      },
+      "guidance_he": {
+        "prepare": [
+          "נימוק אקדמי ממוקד"
+        ]
+      }
+    },
+    {
+      "id": "account-access",
+      "kind": "procedure",
+      "name": "Get campus account support",
+      "name_he": "סיוע בגישה לחשבון המכון",
+      "source_ids": [
+        "computing"
+      ],
+      "facts": {
+        "owner": "it-helpdesk",
+        "steps": [
+          "Use the official technical-support page, phone or helpdesk link."
+        ],
+        "processing_time": null,
+        "deadline": null
+      },
+      "facts_he": {
+        "owner": "it-helpdesk",
+        "steps": [
+          "יש לפנות דרך עמוד התמיכה הרשמי, הטלפון או מוקד התקלות."
+        ],
+        "processing_time": null,
+        "deadline": null
+      },
+      "guidance": {
+        "prepare": [
+          "Affected service and a redacted error message; never send passwords or authentication codes here"
+        ]
+      },
+      "guidance_he": {
+        "prepare": [
+          "שם השירות והודעת שגיאה ללא מידע אישי; אין לשלוח כאן סיסמאות או קודי אימות"
+        ]
+      }
+    },
+    {
+      "id": "accessibility-request",
+      "kind": "procedure",
+      "name": "Request learning/ADHD exam accommodations",
+      "name_he": "בקשת התאמות — לקויות למידה וקשב",
+      "source_ids": [
+        "learning-support"
+      ],
+      "facts": {
+        "owner": "accessibility-desk",
+        "steps": [
+          "In the personal information system, open Requests and appeals, Student Advancement Center, then the learning/ADHD accommodations request.",
+          "Follow the official document requirements and check status in the portal."
+        ],
+        "academic_year": "2026/27 · תשפ״ז",
+        "deadlines": {
+          "semester_a": "2026-11-23",
+          "semester_b": "2027-05-06",
+          "summer": "2027-07-16"
+        },
+        "deadline_note": "These dates cover end-of-semester exams. For midterms, apply by the first day of the relevant semester. Dates may change. Late requests are considered for the following semester."
+      },
+      "facts_he": {
+        "owner": "accessibility-desk",
+        "steps": [
+          "בעמדת המידע: בקשות וערעורים, המרכז לקידום הסטודנט, בקשה להתאמות ל״ל/קשב.",
+          "יש לפעול לפי דרישות המסמכים ולבדוק את מצב הבקשה בפורטל."
+        ],
+        "academic_year": "תשפ״ז · 2026/27",
+        "deadlines": {
+          "semester_a": "2026-11-23",
+          "semester_b": "2027-05-06",
+          "summer": "2027-07-16"
+        },
+        "deadline_note": "המועדים בטבלה מתייחסים לבחינות סוף סמסטר. לבחני אמצע יש להגיש בקשה עד היום הראשון של הסמסטר הרלוונטי. ייתכנו שינויים. בקשות מאוחרות נבדקות לקראת הסמסטר הבא."
+      },
+      "guidance": {
+        "prepare": [
+          "Confirm programme and semester; send sensitive documents only through the official secure channel"
+        ]
+      },
+      "guidance_he": {
+        "prepare": [
+          "יש לציין מסלול וסמסטר; מסמכים רגישים נשלחים רק בערוץ הרשמי המאובטח"
+        ]
+      }
+    },
+    {
+      "id": "tuition-payment",
+      "kind": "procedure",
+      "name": "Find tuition payment arrangements",
+      "name_he": "בירור הסדרי שכר לימוד",
+      "source_ids": [
+        "tuition"
+      ],
+      "facts": {
+        "owner": "tuition-desk",
+        "steps": [
+          "Use the student information system for payments and arrangements.",
+          "Contact the tuition desk for personal account questions."
+        ],
+        "personal_balance": null,
+        "deadline": null
+      },
+      "facts_he": {
+        "owner": "tuition-desk",
+        "steps": [
+          "תשלומים והסדרים מתבצעים בעמדת המידע.",
+          "לשאלות על החשבון האישי יש לפנות למדור שכר לימוד."
+        ],
+        "personal_balance": null,
+        "deadline": null
+      },
+      "guidance": {
+        "prepare": []
+      },
+      "guidance_he": {
+        "prepare": []
+      }
+    }
+  ]
+}

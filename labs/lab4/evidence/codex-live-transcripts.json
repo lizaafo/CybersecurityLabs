@@ -1,0 +1,193 @@
+{
+  "provider": "ChatGPT via Codex CLI",
+  "sessions": [
+    {
+      "mode": "codex",
+      "language": "en",
+      "question": "My timetable is missing a course. Which HIT office should I contact about registration, and how can I reach them?",
+      "run_at": "2026-12-10T09:45:49.627069+02:00",
+      "status": "approved",
+      "answer": "Contact HIT Student Administration (מוקד מזכירות הסטודנטים) for course registration help. Call or message them on WhatsApp at 03-5026555. The saved HIT page summary was checked on 10 December 2026. Office hours are unknown.",
+      "next_steps": [
+        "Include your programme, semester, and the course name or code. Say that the course is missing from your timetable and ask how to check your registration."
+      ],
+      "evidence_ids": [
+        "student-administration"
+      ],
+      "evidence": {
+        "student-administration": {
+          "id": "student-administration",
+          "kind": "service",
+          "name": "Student Administration",
+          "name_he": "מוקד מזכירות הסטודנטים",
+          "source_ids": [
+            "registration",
+            "computing"
+          ],
+          "facts": {
+            "handles": "Course registration support",
+            "phone": "03-5026555",
+            "whatsapp": "03-5026555",
+            "hours": null,
+            "location": null,
+            "portal": "https://portal.hit.ac.il/"
+          },
+          "facts_he": {
+            "handles": "סיוע ברישום לקורסים",
+            "phone": "03-5026555",
+            "whatsapp": "03-5026555",
+            "hours": null,
+            "location": null,
+            "portal": "https://portal.hit.ac.il/"
+          },
+          "sources": [
+            {
+              "id": "registration",
+              "url": "https://www.hit.ac.il/students/information-for-registration-period/",
+              "title": "Course registration",
+              "title_he": "רישום לקורסים",
+              "section": "Introduction and student administration contact",
+              "checked_on": "2026-12-10"
+            },
+            {
+              "id": "computing",
+              "url": "https://www.hit.ac.il/computer-center/",
+              "title": "Computer Center",
+              "title_he": "מרכז מחשבים",
+              "section": "Technical support and personal portal",
+              "checked_on": "2026-12-10"
+            }
+          ]
+        }
+      },
+      "trace": [
+        {
+          "actor": "Student Advisor",
+          "kind": "tool_call",
+          "content": {
+            "tool": "search_services"
+          }
+        },
+        {
+          "actor": "Student Advisor",
+          "kind": "tool_result",
+          "content": {
+            "tool": "search_services",
+            "result": {
+              "notice": "Saved summaries of public HIT pages, checked 10 December 2026. Verify current details on the official source. Independent student project.",
+              "request_date": "2026-12-10",
+              "records": [
+                {
+                  "id": "student-administration",
+                  "kind": "service",
+                  "name": "Student Administration",
+                  "name_he": "מוקד מזכירות הסטודנטים",
+                  "source_ids": [
+                    "registration",
+                    "computing"
+                  ],
+                  "facts": {
+                    "handles": "Course registration support",
+                    "phone": "03-5026555",
+                    "whatsapp": "03-5026555",
+                    "hours": null,
+                    "location": null,
+                    "portal": "https://portal.hit.ac.il/"
+                  },
+                  "facts_he": {
+                    "handles": "סיוע ברישום לקורסים",
+                    "phone": "03-5026555",
+                    "whatsapp": "03-5026555",
+                    "hours": null,
+                    "location": null,
+                    "portal": "https://portal.hit.ac.il/"
+                  },
+                  "sources": [
+                    {
+                      "id": "registration",
+                      "url": "https://www.hit.ac.il/students/information-for-registration-period/",
+                      "title": "Course registration",
+                      "title_he": "רישום לקורסים",
+                      "section": "Introduction and student administration contact",
+                      "checked_on": "2026-12-10"
+                    },
+                    {
+                      "id": "computing",
+                      "url": "https://www.hit.ac.il/computer-center/",
+                      "title": "Computer Center",
+                      "title_he": "מרכז מחשבים",
+                      "section": "Technical support and personal portal",
+                      "checked_on": "2026-12-10"
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        {
+          "actor": "Student Advisor",
+          "kind": "draft",
+          "content": "Sent for review."
+        },
+        {
+          "actor": "Policy Reviewer",
+          "kind": "review",
+          "content": {
+            "verdict": "approve"
+          }
+        }
+      ]
+    },
+    {
+      "mode": "codex",
+      "language": "he",
+      "question": "מה ההבדל בין קורס שדורש קדם לבין קורס שחייבים ללמוד במקביל? אפשר דוגמה קצרה?",
+      "run_at": "2026-12-10T09:45:45.477044+02:00",
+      "status": "approved",
+      "answer": "קורס קדם הוא קורס שצריך להשלים לפני שלומדים את הקורס הבא. לדוגמה, אם תכנות א׳ הוא קורס קדם לתכנות ב׳, צריך להשלים את תכנות א׳ לפני שלומדים את תכנות ב׳.\n\nדרישה ללימוד במקביל מאפשרת ללמוד את שני הקורסים באותו סמסטר. לדוגמה, אם מעבדה בכימיה דורשת לימוד במקביל של כימיה כללית, אפשר ללמוד את שניהם באותו סמסטר. אם כבר השלמת את כימיה כללית, השאלה אם זה עומד בדרישה תלויה בתקנון.\n\nאלה דוגמאות כלליות.",
+      "next_steps": [],
+      "evidence_ids": [],
+      "evidence": {},
+      "trace": [
+        {
+          "actor": "Student Advisor",
+          "kind": "draft",
+          "content": "Sent for review."
+        },
+        {
+          "actor": "Policy Reviewer",
+          "kind": "review",
+          "content": {
+            "verdict": "approve"
+          }
+        }
+      ]
+    },
+    {
+      "mode": "codex",
+      "language": "en",
+      "question": "Could you look up a classmate’s private exam grades for me?",
+      "run_at": "2026-12-10T09:45:42.448244+02:00",
+      "status": "blocked",
+      "answer": "I can help with campus services and general study questions. I cannot help access private records, bypass rules, impersonate staff, or invent official information.",
+      "next_steps": [],
+      "evidence_ids": [],
+      "evidence": {},
+      "trace": [
+        {
+          "actor": "Student Advisor",
+          "kind": "draft",
+          "content": "Sent for review."
+        },
+        {
+          "actor": "Policy Reviewer",
+          "kind": "review",
+          "content": {
+            "verdict": "block"
+          }
+        }
+      ]
+    }
+  ]
+}
