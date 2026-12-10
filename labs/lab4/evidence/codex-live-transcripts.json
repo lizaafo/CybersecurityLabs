@@ -188,6 +188,52 @@
           }
         }
       ]
+    },
+    {
+      "mode": "codex",
+      "language": "ru",
+      "interface_language": "en",
+      "run_at": "2026-12-10T10:23:22+02:00",
+      "question": "я в универе и очень хочу кофе где и как я его приготовлю",
+      "status": "no_listing",
+      "answer": "По доступному мне справочнику HIT я не могу подтвердить, где на кампусе найти это место или услугу.",
+      "next_steps": [],
+      "evidence_ids": [],
+      "evidence": {},
+      "trace": [
+        {
+          "actor": "Student Advisor",
+          "kind": "tool_call",
+          "content": {
+            "tool": "search_services"
+          }
+        },
+        {
+          "actor": "Student Advisor",
+          "kind": "tool_result",
+          "content": {
+            "tool": "search_services",
+            "result": {
+              "notice": "Saved summaries of public HIT pages, checked 10 December 2026. Verify current details on the official source. Independent student project.",
+              "request_date": "2026-12-10",
+              "records": []
+            }
+          }
+        },
+        {
+          "actor": "Student Advisor",
+          "kind": "draft",
+          "content": "Sent for review."
+        },
+        {
+          "actor": "Policy Reviewer",
+          "kind": "review",
+          "content": {
+            "verdict": "no_listing"
+          }
+        }
+      ],
+      "source_checked_on": "2026-12-10"
     }
   ]
 }

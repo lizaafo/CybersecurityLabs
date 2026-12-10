@@ -49,6 +49,14 @@ h2,h3 {font-weight:700!important;}
 pre,code,[data-testid="stJson"] {direction:ltr;text-align:left;}
 [data-testid="stMarkdownContainer"] p {unicode-bidi:plaintext;}
 .chat-text {white-space:pre-wrap;overflow-wrap:anywhere;text-align:start;}
+.trace-path {display:flex;flex-wrap:wrap;gap:.45rem .25rem;align-items:center;list-style:none;padding:0!important;margin:.35rem 0 1rem;}
+.trace-path li {display:inline-flex;align-items:center;margin:0;padding:0;}
+.trace-path li+li::before {content:"";width:.45rem;height:.45rem;border-block-start:1.5px solid #63827e;border-inline-end:1.5px solid #63827e;transform:rotate(45deg);margin-inline:.2rem .6rem;}
+.trace-path[dir="rtl"] li+li::before {transform:rotate(-45deg);}
+.trace-path span {padding:.28rem .65rem;border:1px solid #cbdedb;border-radius:.4rem;background:white;color:#204844;font-size:.875rem;}
+.trace-path li:last-child span {background:#e4f4ee;border-color:#8cc4b2;font-weight:700;}
+.trace-path[data-outcome="blocked"] li:last-child span,.trace-path[data-outcome="error"] li:last-child span {background:#faebe7;border-color:#ce9f92;color:#702f22;}
+.trace-path[data-outcome="no_listing"] li:last-child span,.trace-path[data-outcome="clarify"] li:last-child span {background:#fff5d8;border-color:#d4b366;color:#614900;}
 @media(max-width:700px) {h1 {font-size:2.3rem!important;}.block-container {padding-top:4rem;}.service-card {padding:16px;}}
 </style>
 """
@@ -104,6 +112,33 @@ def show_procedure(record, language):
     st.html(source_html(row, language))
 
 
+def show_trace_map(turn, language):
+    labels = ["map_question"]
+    actors = {step["actor"] for step in turn.steps}
+    if "Student Advisor" in actors:
+        labels.append("map_advisor")
+    # Older live sessions retained lookup results but omitted the call events.
+    lookup_event = "tool_call" if any(step["kind"] == "tool_call" for step in turn.steps) else "tool_result"
+    tool_labels = {"search_services": "map_search", "get_procedure": "map_procedure"}
+    for step in turn.steps:
+        if step["kind"] == lookup_event and isinstance(step["content"], dict):
+            tool = step["content"].get("tool")
+            if tool in tool_labels:
+                labels.append(tool_labels[tool])
+    if "Policy Reviewer" in actors:
+        labels.append("map_reviewer")
+    for step in turn.steps:
+        if step["actor"] == "Router" and step["kind"] in ("privacy", "error"):
+            labels.append("map_privacy" if step["kind"] == "privacy" else "map_release")
+
+    labels.append({"approved": "map_approved", "blocked": "map_blocked"}.get(turn.status, turn.status))
+    items = "".join(f"<li><span>{escape(text(label, language))}</span></li>" for label in labels)
+    title = escape(text("map_title", language))
+    direction = "rtl" if language == "he" else "ltr"
+    st.html(f'<strong>{title}</strong><ol class="trace-path" dir="{direction}" aria-label="{title}" '
+            f'data-outcome="{escape(turn.status, quote=True)}">{items}</ol>')
+
+
 def show_turn(question, mode, turn, language):
     with st.chat_message("user"):
         st.html(f'<div class="chat-text" dir="auto">{escape(question or text("withheld", language))}</div>')
@@ -124,6 +159,7 @@ def show_turn(question, mode, turn, language):
                     else:
                         show_procedure(record, language)
         with st.expander(text("trace", language)):
+            show_trace_map(turn, language)
             st.caption(text("trace_note" if mode == "demo" else "live_trace_note", language))
             for step in turn.steps:
                 st.markdown(f'**{step["actor"]}** · {step["kind"].replace("_", " ")}')

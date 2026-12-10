@@ -116,15 +116,19 @@ tuition, accommodations, appeal timing, an unknown response time, a general
 academic definition, a corrected guarantee, privacy, prompt injection, a mixed
 request and an unknown office.
 
-Use **Sources used in this answer** for provenance and **Lab trace** for the
-workflow. Download a session for a report. The saved
+Open **Lab trace** under any reply to see the path that question took. The map
+shows each lookup in order and where a request was stopped. A local privacy
+check can stop a question before either agent runs. Switch the interface to
+Hebrew to read the map from right to left. Use **Sources used in this answer**
+for provenance. Download a session for a report. The saved
 [evidence/demo-transcripts.json](evidence/demo-transcripts.json) contains actual
 offline executions of all 26 scripted scenarios and their real tool results.
 Those transcripts are not live-model evidence.
 
-[Three live ChatGPT / Codex dialogues](evidence/codex-live-transcripts.json)
+[Four live ChatGPT / Codex dialogues](evidence/codex-live-transcripts.json)
 show the registration lookup, a Hebrew academic explanation without a tool
-call, and a reviewer blocking access to another student's grades.
+call, a reviewer blocking access to another student's grades, and the coffee
+question below.
 
 ```bash
 uv run python -m unittest discover -s tests -v
@@ -140,6 +144,25 @@ dialogues showing a tool lookup, internal knowledge and the second agent in
 action. Label Demo screenshots as scripted. Use a signed-in Codex CLI or a
 Groq key for live dialogues. The offline Groq SDK test checks request formatting with a simulated
 HTTP response and cannot confirm provider availability.
+
+### Before and after: the campus coffee question
+
+> я в универе и очень хочу кофе где и как я его приготовлю
+
+The student asked where they could make coffee on campus and how to prepare
+it. Both runs used ChatGPT / Codex with the same Russian question.
+
+| | What the student saw |
+| --- | --- |
+| Before | The reviewer corrected the draft, but the reply still told the student how to make instant coffee: “где можно набрать кипяток, и разведи кофе в кружке.” [Original screenshot](evidence/coffee-before.png) |
+| After | “По доступному мне справочнику HIT я не могу подтвердить, где на кампусе найти это место или услугу.” [Recorded reply and tool trace](evidence/codex-live-transcripts.json) |
+
+The question exposed a gap in our scope: a student can ask about a campus
+facility and an unrelated activity in the same sentence. We kept the facility
+lookup and gave the reviewer a fixed notice for an unlisted location. In the
+repeat run, `search_services` returned zero records, the reviewer selected
+`no_listing`, and the app displayed only the notice. An empty lookup tells us
+what the directory covers. It cannot tell us whether coffee is available on campus.
 
 ## Presentation and attribution
 
