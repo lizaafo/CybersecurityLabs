@@ -17,3 +17,12 @@ Lantern is a Raspberry Pi-based Wi-Fi intrusion detection project designed to di
 **Evaluation:** Compare rules and ML on held-out data using precision, recall, F1-score, and false positive rate.
 
 **Research question:** Can ML help distinguish Wi-Fi attacks from legitimate network changes under incomplete observation while reducing false alarms?
+
+## Project notes
+
+This folder contains project documentation; the runnable offline prototype is maintained separately.
+
+- [Architecture and component status](docs/architecture.md)
+- [Research questions and scope](docs/research.md)
+- [Evaluation plan](docs/evaluation.md)
+- [Current status and roadmap](docs/status-and-roadmap.md)
