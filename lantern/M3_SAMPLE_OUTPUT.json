@@ -1,0 +1,86 @@
+{
+  "cli_quality": {
+    "analysis_complete": true,
+    "deauth_frames": 3,
+    "disassoc_frames": 3,
+    "errors": 0,
+    "evidence_limited": false,
+    "evidence_limited_episodes": 0,
+    "evidence_rows_examined": 6,
+    "frames": 6,
+    "limits": {
+      "max_episodes": 1000,
+      "max_evidence_per_episode": 512,
+      "max_evidence_per_session": 20000,
+      "max_frames": 50000,
+      "max_packet_bytes": 262144,
+      "max_seconds": 15
+    },
+    "missing_frequency": 6,
+    "missing_reason": 0,
+    "observation": "coverage_unknown",
+    "retry_accounting": {
+      "frames_after_matches_removed": 6,
+      "matched_retry_frames": 0,
+      "max_entries": 1024,
+      "missing_retry_metadata_frames": 0,
+      "observed_frames": 6,
+      "policy_version": "management-retry-body-match-v1",
+      "retry_flagged_frames": 0,
+      "state_capacity_limited": false,
+      "state_evictions": 0,
+      "unassessed_retry_frames": 0,
+      "unmatched_retry_frames": 0,
+      "window_seconds": 1.0
+    },
+    "retry_policy": "baseline",
+    "rule_version": "pi-ids-regular-series-separated-subtypes-v2",
+    "state_evictions": 0
+  },
+  "command": "python -B backend/offline_deauth.py fixtures/mixed_subtypes.pcap --session synthetic-example --db <temporary-path>/replay.sqlite",
+  "database_counts": {
+    "episodes": 2,
+    "evaluation_members": 6,
+    "evidence": 6,
+    "sessions": 1
+  },
+  "episode_indicators": [
+    {
+      "count": 1,
+      "subtype": 10
+    },
+    {
+      "count": 1,
+      "subtype": 12
+    }
+  ],
+  "evidence_membership": [
+    {
+      "episode_id": 1,
+      "frame_number": 1
+    },
+    {
+      "episode_id": 1,
+      "frame_number": 3
+    },
+    {
+      "episode_id": 1,
+      "frame_number": 5
+    },
+    {
+      "episode_id": 2,
+      "frame_number": 2
+    },
+    {
+      "episode_id": 2,
+      "frame_number": 4
+    },
+    {
+      "episode_id": 2,
+      "frame_number": 6
+    }
+  ],
+  "fixture": "fixtures/mixed_subtypes.pcap",
+  "fixture_sha256": "cc1d22344e239a87bf41914047d4ce22bf910d9d3ea81456a9ca43315ff41554",
+  "origin": "generated synthetic fixture; implementation replay, not real IDS evaluation"
+}

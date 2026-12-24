@@ -1,28 +1,21 @@
-# Lantern — AI-Based Wi-Fi IDS
+# Lantern — AI-assisted Wi-Fi intrusion detection
 
-Final project for Introduction to AI-Based Cybersecurity at HIT.
+Final project · Introduction to AI-Based Cybersecurity, HIT · Team 6 (Elizabetha Afonin)
 
-Lantern is a Raspberry Pi-based Wi-Fi intrusion detection project designed to distinguish attacks, including Evil Twin, from legitimate network changes using Wi-Fi management-frame metadata.
+**Instructor review: M1–M3 — 24 December 2026.**
 
-**Current status:** Offline prototype with rule-based deauthentication/disassociation detection and a local event viewer. Limited capture/replay has been tested on Raspberry Pi; real-world detection accuracy is not yet measured, and ML is not yet implemented.
+Lantern investigates whether machine learning improves Wi-Fi intrusion detection over deterministic rules under incomplete observation. The runnable baseline processes offline management-frame metadata, detects deauthentication/disassociation series, and allows the analyst to inspect evidence. The prototype does not equate an anomaly with a confirmed attack.
 
-**Observation limits:** The planned decision policy will account for incomplete channel coverage and report "insufficient evidence" when observations cannot support a conclusion.
+| Milestone | Evidence for review | Status |
+|---|---|---|
+| M1 — Scope & kickoff | [Topic, roles, use case, success criteria and repository plan](M1_SCOPE_KICKOFF.md) | Topic recorded in course tracker; formal acceptance pending instructor |
+| M2 — Architecture & data | [Architecture diagram, sources, threat model and evaluation plan](M2_ARCHITECTURE_DATA.md) | Prepared for review |
+| M3 — Working baseline | [Setup and test evidence](M3_BASELINE.md) · [runnable source package](Lantern_M3_Baseline.zip) · [sample output](M3_SAMPLE_OUTPUT.json) | Offline implementation verified (85/85 tests) |
 
-**Explainability:** The viewer links indicators to original frames for human review. Planned ML explanations will show relevant features and observation limits; an anomaly alone is not a confirmed attack.
+## Run the prototype
 
-**Planned ML:** Collect Wi-Fi metadata, evaluate datasets such as AWID3, and compare unsupervised anomaly detection (Isolation Forest or autoencoders) with the rule-based baseline, measuring detection quality and false positives.
+Download and extract [Lantern_M3_Baseline.zip](Lantern_M3_Baseline.zip). Its `lantern-baseline/` folder contains the reviewed code, pinned Python dependencies, nine generated/manifested PCAPs, test suite and documentation. Follow [M3 setup instructions](M3_BASELINE.md), then run the loopback-only local viewer or CLI. No real captures, settings, logs, credentials or runtime databases are distributed. SHA-256 of ZIP: `256e6c286c7ce27b007a43ce784e826e66b79e4b8ba4282964739e70b9fa5f7a`.
 
-**Next milestone:** Replay a confirmed attack episode with retransmissions and an independent action log, verifying alerts against the recorded events.
+**AI research status:** ML pilots have been evaluated separately, but they do not establish a robust RF-level advantage. On one external AP-log test a simple rate rule surpassed Isolation Forest; this is a different observation modality, not raw-radio IDS performance. Actual AI integration, independent attack-action labels and deployment remain open (M4+).
 
-**Evaluation:** Compare rules and ML on held-out data using precision, recall, F1-score, and false positive rate.
-
-**Research question:** Can ML help distinguish Wi-Fi attacks from legitimate network changes under incomplete observation while reducing false alarms?
-
-## Project notes
-
-This folder contains project documentation; the runnable offline prototype is maintained separately.
-
-- [Architecture and component status](docs/architecture.md)
-- [Research questions and scope](docs/research.md)
-- [Evaluation plan](docs/evaluation.md)
-- [Current status and roadmap](docs/status-and-roadmap.md)
+Earlier project planning documents remain under [docs/](docs/); the milestone documents above supersede earlier preliminary status statements for this review.
