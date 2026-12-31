@@ -2,7 +2,7 @@
 
 Elizabetha Afonin · HIT · Introduction to AI-Based Cybersecurity
 
-I changed the maximum worker batch from 1 to 64 while keeping the encoder, model, event source and consumer count fixed. This separates the effect of the batch cap from the other changes between the first two reference stages.
+The controlled experiment changes the maximum worker batch from 1 to 64 while keeping the encoder, model, event source and consumer count fixed. This separates the effect of the batch cap from the other changes between the first two reference stages.
 
 ## Environment and method
 
@@ -33,7 +33,7 @@ Both settings use the Stage 1 engine and burst. The first pair runs `custom_befo
 
 <!-- BEGIN LAB5 STREAM RESULTS -->
 
-**Partial results.** The course CPU benchmark is complete. The streaming measurements, ClickStack figures and conclusions about queue performance are pending.
+**Partial results.** The CPU benchmark, warm-up and Stages 0–4 finished. Stage 5, the two controlled pairs and the full ClickHouse comparison are pending.
 
 ### Tools warm-up
 
@@ -48,9 +48,35 @@ The [full offline benchmark](offline/course.csv) used the course timing loop wit
 
 The one-thread Treelite benchmark reached 23,337.8 EPS with 16 rows, slightly above its throughput at 64 rows. Throughput depends on batch size, and a larger cap does not guarantee a larger actual batch.
 
+The manual run used Treelite with one worker and a cap of 64. The target changed from 5 to 40 users 20.02 seconds after startup. All 5,618 POSTs succeeded. The worker scored 5,618 events. ClickStack showed 1,738 alerts and 30 flagged synthetic hosts.
+
+| Users | Interval after start | POSTs | RPS | HTTP p95 |
+| ---: | --- | ---: | ---: | ---: |
+| 5 | 5–18 s | 325 | 25.00 | 29 ms |
+| 40 | 32–49 s | 3,083 | 181.35 | 270 ms |
+
+On tile 5, the peak interval at 09:31:15 local time showed 13.96% worker utilization and 11% process CPU. The dashboard reported 275 ms end-to-end p95 for the warm-up. These are dashboard observations. The course export applies its own aggregation to evaluate the SLA.
+
+### Reference runs through Stage 4
+
+| Run | Load (s) | POSTs | Failures | Admitted EPS | HTTP p95 (ms) | Drain |
+| --- | --- | --- | --- | --- | --- | --- |
+| warmup | 50.266 | 5618 | 0 | 111.77 | 230 | 1.52 s |
+| exp0_baseline | 45.05 | 2578 | 0 | 57.23 | 560 | timeout (15 s) |
+| exp1_batch | 45.397 | 2951 | 0 | 65.0 | 400 | 1.23 s |
+| exp2_treelite | 45.171 | 3441 | 0 | 76.18 | 240 | 1.30 s |
+| exp3_one_worker | 55.968 | 5976 | 0 | 533.88 | 290 | timeout (15 s) |
+| exp4_scaled | 55.431 | 6085 | 0 | 548.88 | 280 | 1.88 s |
+
+Admitted EPS is the number of successful POSTs times events per POST, divided by the measured load duration. The second and third bursts achieved higher arrival rates than Stage 0 and still drained in under 1.4 seconds. The baseline timed out after 15 seconds. For the surge with a blocking lookup, four workers drained in 1.88 seconds at a slightly higher input rate than the one-worker run, which timed out.
+
+![Stage 0 dashboard with all three filters set to exp0_baseline](report_assets/clickstack_dashboard.png)
+
+The blue processed series stayed below arrivals during the burst. The last worker status still showed a lag of 2,206. The line reaching zero at the chart boundary cannot establish that the queue drained. Locust recorded a timeout.
+
 ### Analysis
 
-1. **Asynchronous ingestion.** A successful POST means that the broker accepted a write. Queueing, processing and alert logging follow. A fast HTTP response can coincide with a late alert.
+1. **Asynchronous ingestion.** Stage 0 recorded zero failures in 2,578 POSTs. HTTP p95 was 560 ms. ClickStack showed an end-to-end p95 of 55,568 ms and a backlog of more than 2,000 events. The broker acknowledged the writes while the worker was still scoring older events.
 2. **Little’s Law.** During a stable interval at 40 users, use mean lag divided by mean scored EPS over the same four-second bins, including zeros. A burst peak divided by a run-wide rate mixes different times and cannot estimate a percentile.
 3. **Batching and compilation.** Offline inference per row fell from 32.9100 ms to 0.2144 ms, then 0.0425 ms for the first three configurations above. The first transition also changes encoding and removes a repeated model call. Streaming data must establish which step saves more under load.
 4. **Amdahl’s Law.** For Treelite auto at 64 rows, preparation occupied 0.200 / 2.007 ≈ 9.97% of the batch. Eliminating all inference would give at most 2.007 / 0.200 ≈ 10.04× speedup. In Stage 3 the blocking lookup alone caps one worker at 1,000 / 2 = 500 EPS, half the target peak, even with instant inference.
