@@ -1,4 +1,6 @@
-# Current status and roadmap
+# Earlier status and roadmap · 10 December 2026
+
+For the 24 December release, see the [milestone index](../README.md) and [runnable M3 baseline](../M3_BASELINE.md).
 
 Documentation snapshot: 10 December 2026. The results below summarize the engineering record dated 6 December 2026; this documentation update did not rerun the prototype or perform new capture.
 
@@ -12,7 +14,7 @@ Documentation snapshot: 10 December 2026. The results below summarize the engine
 | Data | Development captures and external replay controls available; independently logged attack-plus-Retry control and AWID3 access still missing |
 | ML and explanations | No trained ML model or validated model explanations; real-world detection accuracy unmeasured |
 
-The offline baseline is derived from [Benzine12/PI-IDS](https://github.com/benzine12/PI-IDS). This course folder currently contains documentation only. Any future code import must retain the original MIT license and attribution.
+The offline baseline is derived from [Benzine12/PI-IDS](https://github.com/benzine12/PI-IDS). On 10 December, the course folder contained only documentation. The original MIT license and attribution must accompany any code distribution.
 
 ## One real benign control
 

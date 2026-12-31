@@ -1,21 +1,48 @@
-# Lantern — AI-assisted Wi-Fi intrusion detection
+# Lantern · Wi-Fi intrusion detection
 
-Final project · Introduction to AI-Based Cybersecurity, HIT · Team 6 (Elizabetha Afonin)
+[Course home](../README.md) · Team 6 · Elizabetha Afonin · 24 December 2026
 
-**Instructor review: M1–M3 — 24 December 2026.**
+[Run the baseline](M3_BASELINE.md) · [Source package (ZIP)](Lantern_M3_Baseline.zip) · [Sample output](M3_SAMPLE_OUTPUT.json) · [Milestones](#milestones)
 
-Lantern investigates whether machine learning improves Wi-Fi intrusion detection over deterministic rules under incomplete observation. The runnable baseline processes offline management-frame metadata, detects deauthentication/disassociation series, and allows the analyst to inspect evidence. The prototype does not equate an anomaly with a confirmed attack.
+When a Wi-Fi client disconnects repeatedly, an analyst needs to see which frames triggered the alert. Lantern reads saved captures and links each indicator to the frames behind it. The research question is whether unsupervised learning can improve detection at the same false alarm rate when both methods see the same incomplete capture.
 
-| Milestone | Evidence for review | Status |
-|---|---|---|
-| M1 — Scope & kickoff | [Topic, roles, use case, success criteria and repository plan](M1_SCOPE_KICKOFF.md) | Topic recorded in course tracker; formal acceptance pending instructor |
-| M2 — Architecture & data | [Architecture diagram, sources, threat model and evaluation plan](M2_ARCHITECTURE_DATA.md) | Prepared for review |
-| M3 — Working baseline | [Setup and test evidence](M3_BASELINE.md) · [runnable source package](Lantern_M3_Baseline.zip) · [sample output](M3_SAMPLE_OUTPUT.json) | Offline implementation verified (85/85 tests) |
+## One capture, two indicators
 
-## Run the prototype
+The [sample replay](M3_BASELINE.md#sample-input-and-output) uses `fixtures/mixed_subtypes.pcap`. Six synthetic frames alternate between two kinds of disconnect.
 
-Download and extract [Lantern_M3_Baseline.zip](Lantern_M3_Baseline.zip). Its `lantern-baseline/` folder contains the reviewed code, pinned Python dependencies, nine generated/manifested PCAPs, test suite and documentation. Follow [M3 setup instructions](M3_BASELINE.md), then run the loopback-only local viewer or CLI. No real captures, settings, logs, credentials or runtime databases are distributed. SHA-256 of ZIP: `256e6c286c7ce27b007a43ce784e826e66b79e4b8ba4282964739e70b9fa5f7a`.
+```mermaid
+flowchart LR
+    A["6 Wi-Fi frames"] --> B["Deauthentication · 1, 3, 5"]
+    A --> C["Disassociation · 2, 4, 6"]
+    B --> D["2 indicators"]
+    C --> D
+    D --> E["Analyst review"]
+```
 
-**AI research status:** ML pilots have been evaluated separately, but they do not establish a robust RF-level advantage. On one external AP-log test a simple rate rule surpassed Isolation Forest; this is a different observation modality, not raw-radio IDS performance. Actual AI integration, independent attack-action labels and deployment remain open (M4+).
+The detector found one series of each type. All six frames lack frequency information, so the viewer reports `coverage_unknown`. Marking an indicator as reviewed records that someone inspected it. Confirming an attack would require independent evidence.
 
-Earlier project planning documents remain under [docs/](docs/); the milestone documents above supersede earlier preliminary status statements for this review.
+## Milestones
+
+| Stage | Evidence or next step | Status |
+| --- | --- | --- |
+| M1 · Scope | [Use case, roles and success criteria](M1_SCOPE_KICKOFF.md) | Topic listed, approval pending |
+| M2 · Architecture and data | [Design, data sources and evaluation plan](M2_ARCHITECTURE_DATA.md) | Prepared for review |
+| M3 · Working baseline | [Offline replay and software checks](M3_BASELINE.md) | 85 of 85 tests passed |
+| M4 · AI integration | Run a detector on the same observations as the rules. Save the scores. | Planned |
+| M5 · End-to-end integration | Trace a score through review and record what happens when evidence is missing. | Planned |
+| M6 · Testing and evaluation | Compare misses and false alarms on independently labelled episodes. | Planned |
+| M7 · Release candidate | Repeat the run from a clean copy and review the draft report. | Planned |
+| M8 · Final submission | Deliver the reviewed code, report, presentation and demo. | Planned |
+
+## What the tests establish
+
+The offline suite checks parsing, grouping and evidence retrieval. Real-world precision and recall remain unknown. A separate pilot on access point logs favoured a simple rate rule over Isolation Forest. That result applies to access point logs. The comparison on radio frames is still open.
+
+## Reproduce the example
+
+Extract [the M3 package](Lantern_M3_Baseline.zip) and follow the [Python 3.13 setup](M3_BASELINE.md#reproduce-from-a-clean-extracted-baseline). It contains the source, test dependencies, nine synthetic captures with manifests and a local viewer. The offline replay runs as a regular user.
+
+The baseline builds on [Benzine12/PI-IDS](https://github.com/benzine12/PI-IDS). The package retains the original MIT licence. Earlier [planning notes](docs/) describe the project as of 10 December.
+
+Archive SHA-256<br>
+`256e6c286c7ce27b007a43ce784e826e66b79e4b8ba4282964739e70b9fa5f7a`
