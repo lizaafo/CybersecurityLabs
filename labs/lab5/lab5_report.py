@@ -259,13 +259,18 @@ def main():
         print(json.dumps(planned_runs(), indent=2))
         return 0
     try:
-        content = render(read_export(ROOT / "exports/lab5_comparison.csv"))
+        rows = read_export(ROOT / "exports/lab5_comparison.csv")
+        if args.write or (ROOT / "reports/telemetry.json").is_file():
+            from writeup import complete
+            content = complete(rows, ROOT)
+        else:
+            content = render(rows)
         if args.write:
             update_report(ROOT / "REPORT.md", content)
-            print("Updated the 11 rows of streaming evidence. Check run IDs, screenshots and timing separately.")
+            print("Updated the measured section. Inspect figures and review the conclusions.")
         else:
             print(content)
-    except (ValueError, OSError, csv.Error) as error:
+    except (ValueError, OSError, KeyError, csv.Error) as error:
         print(f"Report unchanged. {error}", file=sys.stderr)
         return 1
     return 0
