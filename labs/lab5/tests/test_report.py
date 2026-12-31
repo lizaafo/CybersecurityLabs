@@ -94,3 +94,31 @@ class TestReport(unittest.TestCase):
         with self.assertRaises(ValueError):
             report.update_report(self.file, "new")
         self.assertEqual(self.file.read_text(), "my text")
+
+    def test_independent_http_and_alert_counts(self):
+        rows = self.read(self.rows)
+        extra = {r["run_id"]: dict(
+            http=dict(requests=100 // r["produce_batch"], failures=0, seconds=5, http_p95_ms=50),
+            unique_alerts=8, late_alerts=3, duplicate_rows=0) for r in rows}
+        self.assertEqual(set(report.verified_rates(rows, extra).values()), {20})
+        for change in [dict(unique_alerts=7), dict(duplicate_rows=1), dict(late_alerts=9),
+                       dict(http=extra["warmup"]["http"] | dict(failures=1))]:
+            with self.subTest(change=change), self.assertRaises(ValueError):
+                report.verified_rates(rows, extra | {"warmup": extra["warmup"] | change})
+        extra.pop("warmup")
+        with self.assertRaises(ValueError):
+            report.verified_rates(rows, extra)
+
+    def test_new_measurements_never_replace_submitted_report(self):
+        from unittest.mock import patch
+        local = self.file.parent / "reports"
+        local.mkdir()
+        self.read(self.rows)
+        self.file.rename(local / "comparison.csv")
+        submitted = self.file.parent / "REPORT.md"
+        submitted.write_text("submitted")
+        with patch.object(report, "ROOT", self.file.parent), patch("sys.argv", ["lab5_report.py", "--write"]), \
+                patch("writeup.complete", return_value="rerun results"):
+            self.assertEqual(report.main(), 0)
+        self.assertEqual(submitted.read_text(), "submitted")
+        self.assertIn("rerun results", (local / "analysis.md").read_text())

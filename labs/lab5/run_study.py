@@ -14,7 +14,6 @@ import lab5_report as report
 
 HERE = Path(__file__).resolve().parent
 CACHE = HERE / "reports"
-CSV = HERE / "exports/lab5_comparison.csv"
 RUNS = report.planned_runs()
 IDS = [r["run_id"] for r in RUNS]
 
@@ -184,12 +183,11 @@ def export(settings):
     candidate = CACHE / "comparison.csv"
     fetch_run_summary(settings, run_ids=IDS).to_csv(candidate, index=False)
     rows = report.read_export(candidate)
-    if CSV.exists() and CSV.read_bytes() != candidate.read_bytes():
-        raise ValueError("A different CSV already exists. Compare it with reports/comparison.csv.")
-    CSV.parent.mkdir(exist_ok=True)
-    CSV.write_bytes(candidate.read_bytes())
-    print(report.render(rows, include_analysis=False))
-    print("Verified", len(rows), "rows in", CSV)
+    # A fresh clone contains the submitted evidence. Keep repeat runs separate.
+    from writeup import observations
+    write(CACHE / "observations.json", observations(rows, HERE))
+    print(report.render(rows, include_analysis=False, source="reports/comparison.csv"))
+    print("Verified", len(rows), "rows in", candidate)
 
 
 if __name__ == "__main__":

@@ -1,4 +1,4 @@
-"""Check a fresh course export and update only the measurement section of REPORT.md."""
+"""Check submitted measurements or write a separate analysis of a local rerun."""
 import argparse
 import csv
 import json
@@ -206,8 +206,8 @@ def analysis(rows, admitted_eps=None):
     return {3: q3, 5: q5, 7: _batch_experiment(by_id, admitted_eps)}
 
 
-def render(rows, include_analysis=True, admitted_eps=None):
-    result = ["### Streaming measurements", "Source [course export](exports/lab5_comparison.csv). "
+def render(rows, include_analysis=True, admitted_eps=None, source="exports/lab5_comparison.csv"):
+    result = ["### Streaming measurements", f"Source [course export]({source}). "
               "The SLA requires both p95 ≤ 1,000 ms and peak lag ≤ 500 events. "
               "Lag is the largest sum of four-second worker averages. Peak EPS counts scored events."]
     for title, group in [("Warm-up", rows[:1]), ("Reference runs", rows[1:7]),
@@ -249,27 +249,57 @@ def update_report(path, content):
                     encoding="utf-8")
 
 
+def incoming(counts, batch):
+    req, failed, sec = counts["requests"], counts["failures"], counts["seconds"]
+    if not (0 <= failed <= req and req > 0 and math.isfinite(sec) and sec > 0
+            and counts["http_p95_ms"] is not None):
+        raise ValueError("Invalid or incomplete Locust statistics")
+    return (req - failed) * batch / sec
+
+
+def verified_rates(rows, support):
+    """Join HTTP and alert counters to the graded CSV without needing Docker."""
+    if set(support) != {r["run_id"] for r in rows}:
+        raise ValueError("Run IDs differ between the comparison and observations")
+    rates = {}
+    for row in rows:
+        name = row["run_id"]
+        data = support[name]
+        http = data["http"]
+        rates[name] = incoming(http, row["produce_batch"])
+        if (http["requests"] - http["failures"]) * row["produce_batch"] != row["produced_events"]:
+            raise ValueError(f"{name}: inconsistent HTTP and producer counts")
+        if (data["unique_alerts"] != row["anomalies_detected"]
+                or not isinstance(data["late_alerts"], int)
+                or not 0 <= data["late_alerts"] <= data["unique_alerts"] or data["duplicate_rows"] != 0):
+            raise ValueError(f"{name}: check missing, late or repeated alert rows")
+    return rates
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--plan", action="store_true", help="Print full settings without sending traffic")
-    mode.add_argument("--write", action="store_true", help="Refresh the marked tables after validation")
+    mode.add_argument("--write", action="store_true", help="Write the local rerun to reports/analysis.md")
     args = parser.parse_args()
     if args.plan:
         print(json.dumps(planned_runs(), indent=2))
         return 0
     try:
-        rows = read_export(ROOT / "exports/lab5_comparison.csv")
-        if args.write or (ROOT / "reports/telemetry.json").is_file():
-            from writeup import complete
-            content = complete(rows, ROOT)
-        else:
-            content = render(rows)
         if args.write:
-            update_report(ROOT / "REPORT.md", content)
-            print("Updated the measured section. Inspect figures and review the conclusions.")
+            from writeup import complete
+            draft = ROOT / "reports/analysis.md"
+            rows = read_export(ROOT / "reports/comparison.csv")
+            content = complete(rows, ROOT)
+            if not draft.exists():
+                draft.write_text("# Lab 5 · Local measurements\n\n" + BEGIN + "\n" + END + "\n",
+                                 encoding="utf-8")
+            update_report(draft, content)
+            print("Wrote reports/analysis.md. The submitted report is unchanged.")
         else:
-            print(content)
+            rows = read_export(ROOT / "exports/lab5_comparison.csv")
+            support = json.loads((ROOT / "exports/observations.json").read_text())
+            print(render(rows, admitted_eps=verified_rates(rows, support)))
     except (ValueError, OSError, KeyError, csv.Error) as error:
         print(f"Report unchanged. {error}", file=sys.stderr)
         return 1

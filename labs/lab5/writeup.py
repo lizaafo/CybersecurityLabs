@@ -1,9 +1,9 @@
 """Join reviewed run IDs with the locally captured counters for the report."""
 import json
-import math
 
 import evidence
 import lab5_report as report
+from lab5_report import incoming
 
 FIGURES = {
     "clickstack_dashboard.png": "Stage 0 · exp0_baseline · ClickStack queue and latency",
@@ -42,6 +42,28 @@ def load(rows, folder):
     return _read(root / "benchmark.json"), local, telemetry
 
 
+def observations(rows, folder):
+    """Export only the supporting measurements that the course CSV omits."""
+    _, local, telemetry = load(rows, folder)
+    runs = {}
+    for row in rows:
+        name = row["run_id"]
+        rec, metrics = local[name], telemetry["runs"][name]
+        runs[name] = {"http": rec["http"], "drain": rec["drain"],
+                      **{k: metrics[k] for k in ("unique_alerts", "late_alerts", "duplicate_rows")}}
+    warm = local["warmup"]
+    runs["warmup"].update(edit_s=round(warm["edit_s"], 3), windows=warm["windows"],
+                         bins=telemetry["warmup"]["bins"])
+    remote = local["exp5_dynbatch"]
+    if remote["server"]:
+        health = remote["server"]
+        runs["exp5_dynbatch"]["server"] = {
+            "offset_s": round(health["at"] - remote["start"], 3),
+            **{k: health[k] for k in ("total_requests", "total_batches", "total_rows",
+                                     "avg_dynamic_batch_rows")}}
+    return runs
+
+
 def benchmark_summary(bench):
     lookup = {(x["engine"], x["batch_size"]): x for x in bench["rows"]}
     samples = [lookup[k] for k in (("sklearn-single", 1), ("sklearn-batch", 64),
@@ -63,14 +85,6 @@ def benchmark_summary(bench):
     return summary, comparison, bound
 
 
-def incoming(counts, batch):
-    req, failed, sec = counts["requests"], counts["failures"], counts["seconds"]
-    if not (0 <= failed <= req and req > 0 and math.isfinite(sec) and sec > 0
-            and counts["http_p95_ms"] is not None):
-        raise ValueError("Invalid or incomplete Locust statistics")
-    return (req - failed) * batch / sec
-
-
 def complete(rows, folder):
     bench, local, telemetry = load(rows, folder)
     offline, comparison, bound = benchmark_summary(bench)
@@ -89,7 +103,7 @@ def complete(rows, folder):
         incoming(w, 1)
     http = records[1]
     answers = report.analysis(rows, rates)
-    figures = [figure(folder, name) for name in FIGURES]
+    figures = [figure(folder / "reports", name) for name in FIGURES]
     sla = "Both limits held." if not warm["limits"] else f'Exceeded limits were {warm["limits"]}.'
     health = local["exp5_dynbatch"]["server"]
     server = "No peak server sample was available."
@@ -105,9 +119,9 @@ def complete(rows, folder):
     parts = [
         f"Measured on {bench['system']} with {bench['cpu']}, {bench['cores']} physical cores, "
         f"{bench['ram_gib']} GiB RAM and Python {bench['python']}. The synthetic holdout F1 was "
-        f"{bench['training']['test_f1']:.4f}. [Comparison CSV](exports/lab5_comparison.csv).",
+        f"{bench['training']['test_f1']:.4f}. [Comparison CSV](comparison.csv).",
         "### Tools warm-up",
-        "The [course benchmark](offline/course.csv) used seed 123 and an idle producer. "
+        "The [course benchmark](benchmark.json) used seed 123 and an idle producer. "
         "Throughput is based on median preparation and inference times, with two repeats "
         "for sklearn-single and five for each other engine.", offline,
         report.table([dict(users=n, **windows[n]) for n in ("5", "40")],
@@ -119,7 +133,7 @@ def complete(rows, folder):
         f"Warm-up peak busy time was {warm['max_util_pct']}% in the four-second export. "
         f"At p95 {warm['p95_e2e_ms']} ms and peak lag {warm['max_consumer_lag']}, "
         f"the warm-up verdict was **{warm['sla_status']}**. {sla}",
-        report.render(rows, include_analysis=False),
+        report.render(rows, include_analysis=False, source="comparison.csv"),
         "### Load, recovery and shutdown",
         report.table(records, dict(run="Run", seconds="Load s", rate="In EPS", failures="HTTP errors",
                                    http_p95_ms="HTTP p95 ms", cpu="Peak CPU %", recovery="Zero lag",

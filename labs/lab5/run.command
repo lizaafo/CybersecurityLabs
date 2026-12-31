@@ -3,7 +3,7 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 export PATH="$HOME/.local/bin:$HOME/.docker/bin:/opt/homebrew/bin:$PATH"
-mkdir -p reports exports report_assets
+mkdir -p reports
 exec > >(tee -a reports/setup.log) 2>&1
 trap 'echo "Stopped. See reports/setup.log and the last run log. Existing runs are preserved."' ERR
 if [[ -f .env || -n "${DOCKER_HOST:-}" ]]; then
@@ -33,4 +33,4 @@ docker compose up -d --no-recreate redpanda clickstack redpanda-init
 docker compose ps -a
 .venv/bin/python run_study.py measure
 echo "ClickStack is available on http://127.0.0.1:8080/dashboards/import"
-echo "Use dashboards/lab5_clickstack.json. Leave Docker running until the figures are captured."
+echo "Use dashboards/lab5_clickstack.json. Repeat measurements are in reports/."
