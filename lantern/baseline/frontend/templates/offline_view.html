@@ -1,0 +1,69 @@
+<!doctype html><html lang="ru" data-theme="light"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Aegis-WiFi · Офлайн-просмотр</title>
+<link rel="stylesheet" href="{{ url_for('static',filename='css/style.css') }}"><link rel="stylesheet" href="{{ url_for('static',filename='css/offline-view.css') }}"></head>
+<body><header><a href="{{ url_for('home') }}">Aegis-WiFi</a><span>Офлайн-просмотр сохранённых записей</span></header><main>
+{% macro warning(q,status) %}
+{% if status in ['failed','limited','processing'] or q.get('analysis_complete')==false or q.get('state_evictions',0) or q.get('evidence_limited') %}
+<p class="notice" role="status"><strong>Результат неполный.</strong> {{ q.get('error_message','') }}
+{% if q.get('state_evictions') %}Достигнут предел состояния правила: часть истории вытеснена.{% endif %}
+{% if q.get('evidence_limited') %}Достигнут предел сохранения evidence: часть ссылок не сохранена; полный исходный файл доступен отдельно.{% endif %}
+{% if status=='processing' %}Обработка ещё не завершена.{% endif %}
+{% if status=='failed' %}Ошибка чтения/обработки; результаты могут быть частичными.{% endif %}</p>{% endif %}
+{% endmacro %}
+{% macro frames_table(frames) %}
+<table><thead><tr><th>Кадр</th><th>Подтип</th><th>Время записи, с</th><th>Передатчик → получатель</th><th>Код причины (reason)</th><th>Sequence / fragment</th><th>Retry / совпадение</th><th>Участие / доступность</th></tr></thead><tbody>
+{% for f in frames %}<tr><td><a href="{{ url_for('view_frame',sid=record.id,number=f.frame_number) }}">Кадр {{ f.frame_number }}</a></td><td>{{ f.subtype }}</td><td>{{ f.timestamp }}</td><td>{{ f.transmitter or 'неизвестен' }} → {{ f.receiver or 'неизвестен' }}</td>
+<td>{{ f.reason_code if f.reason_code is not none else 'неизвестен' }}</td>
+<td>{{ f.get('sequence_number') if f.get('sequence_number') is not none else 'неизвестен' }} / {{ f.get('fragment_number') if f.get('fragment_number') is not none else 'неизвестен' }}</td>
+<td>{{ 'да' if f.get('retry') is sameas true else 'нет' if f.get('retry') is sameas false else 'неизвестен' }}{% if f.get('retry_of_frame') %}<br>Совпадение с <a href="{{ url_for('view_frame',sid=record.id,number=f.retry_of_frame) }}">исходным кадром {{ f.retry_of_frame }}</a>{% elif f.get('retry_status')=='retry_unmatched' %}<br>Предыдущий кадр не найден{% elif f.get('retry_status')=='retry_unassessed' %}<br>Недостаточно метаданных для сопоставления{% endif %}</td>
+<td>{% if f.reason_status!='observed' %}<strong>Не оценён этим правилом</strong><br>{{ reason_text.get(f.reason_status,f.reason_status) }}{% else %}{{ f.get('role','—') }}{% endif %}</td></tr>
+{% else %}<tr><td colspan="8">Кадров deauth/disassoc в доступной части записи нет.</td></tr>{% endfor %}</tbody></table>
+{% endmacro %}
+{% macro technical(record) %}<details><summary>Технические сведения о записи</summary><p>ID сессии: <code>{{ record.id }}</code></p><p>SHA-256: <code>{{ record.sha256 }}</code></p><p>Покрытие эфира неизвестно. Статус обработки: {{ record.status }}.</p><a href="{{ url_for('download',sid=record.id) }}">Скачать исходную запись</a></details>{% endmacro %}
+{% if page=='home' %}<h1>Результаты сохранённого PCAP</h1><section><h2>Загрузить запись</h2>
+<form action="{{ url_for('upload') }}" method="post" enctype="multipart/form-data"><input type="hidden" name="csrf" value="{{ session.csrf }}"><label for="pcap">PCAP / PCAPNG, до 16 MiB</label><input id="pcap" type="file" name="pcap" required><button>Загрузить и разобрать</button></form></section>
+<section><h2>Сессии</h2><ul>{% for item in sessions %}<li><a href="{{ url_for('view_session',sid=item.id) }}">Сессия {{ item.id[:8] }}</a> · {{ item.status }}</li>{% else %}<li>Записей пока нет.</li>{% endfor %}</ul></section>
+{% elif page=='session' %}
+<h1>{{ record.filename }}</h1>
+<div class="summary-grid"><p>Обработка<br><strong>{{ {'complete':'Завершена','failed':'Ошибка','limited':'Остановлена по лимиту','processing':'Выполняется'}.get(record.status,record.status) }}</strong></p><p>Прочитано кадров<br><strong>{{ quality.get('frames','неизвестно') }}</strong></p><p>Индикаторов<br><strong>{{ episodes|length }}</strong></p></div>
+{{ warning(quality,record.status) }}
+<section><h2>Индикаторы и ручное рассмотрение</h2><ul>{% for item in episodes %}<li><a href="{{ url_for('view_event',eid=item.id) }}">{{ kind(item.subtype) }} · индикатор {{ item.id }}</a> · <strong>{{ 'Просмотрено' if item.resolved else 'Ожидает рассмотрения' }}</strong></li>{% else %}<li>Индикаторы не сформированы; это не заключение о безопасности.</li>{% endfor %}</ul></section>
+<section><h2>Качество данных</h2><p>Покрытие эфира неизвестно. Завершение чтения файла не доказывает полноту наблюдения.</p>
+<dl>{% for key,label in [('deauth_frames','Деаутентификация'),('disassoc_frames','Разрыв ассоциации'),('missing_reason','Причина недоступна'),('missing_frequency','Частота недоступна'),('errors','Ошибки'),('state_evictions','Вытеснения состояния')] %}<dt>{{ label }}</dt><dd>{{ quality.get(key,'неизвестно') }}</dd>{% endfor %}</dl>
+{% set retries=quality.get('retry_accounting') %}{% if retries %}
+<h3>Принятые кадры и повторы</h3><dl>{% for key,label in [('observed_frames','Наблюдённых deauth/disassoc'),('retry_flagged_frames','С флагом Retry'),('matched_retry_frames','Совпавших повторов по текущей политике'),('frames_after_matches_removed','Кадров без совпавших повторов (расчёт)'),('unmatched_retry_frames','Retry без найденного предыдущего кадра'),('unassessed_retry_frames','Retry с недостаточными данными')] %}<dt>{{ label }}</dt><dd>{{ retries[key] }}</dd>{% endfor %}</dl>
+<p>Совпадение ищется в пределах {{ retries.window_seconds }} с от первого наблюдения. Это оценка по записи, не число физических передач или устройств. Все исходные кадры сохранены.</p>
+{% if retries.state_capacity_limited %}<p class="notice">Достигнут предел состояния сопоставления повторов. Некоторые совпадения могли остаться нераспознанными.</p>{% endif %}
+<p>{{ 'Правило учитывает все кадры (baseline).' if quality.get('retry_policy')=='baseline' else 'Сравнительный вариант: совпавшие повторы не участвуют в оценке серии.' }}</p>
+{% else %}<p>Учёт повторов в этой старой сессии не выполнялся; значения неизвестны. Для него нужен новый replay.</p>{% endif %}
+{% if record.status=='failed' %}<p><strong>{{ quality.error_message }}</strong></p>{% endif %}
+<details><summary>Пределы обработки и полнота evidence</summary><pre>{{ quality|tojson(indent=2) }}</pre></details>{{ technical(record) }}</section>
+<section><h2>Наблюдённые deauth/disassoc</h2><p>Подтип 12 — деаутентификация, 10 — разрыв ассоциации. Protected и неполные кадры не оцениваются правилом; это не свидетельство их безвредности.</p>{{ frames_table(frames) }}
+<nav>{% if number>1 %}<a href="{{ url_for('view_session',sid=record.id,page=number-1) }}">Предыдущие кадры</a>{% endif %}{% if more %}<a href="{{ url_for('view_session',sid=record.id,page=number+1) }}">Следующие кадры</a>{% endif %}</nav>
+<form action="{{ url_for('select_frame',sid=record.id) }}"><label for="number">Открыть исходный кадр по номеру (1–50000)</label><input id="number" name="number" type="number" min="1" max="50000" value="1" required><button>Открыть кадр</button></form></section>
+{% elif page=='event' %}
+<a href="{{ url_for('view_session',sid=record.id) }}">Вернуться к сессии</a><h1>{{ kind(event.subtype) }} · индикатор {{ event.id }}</h1>
+<section><h2>Почему сработало правило</h2><p class="explanation">{{ explanation.text }}</p>
+{% if explanation.exact %}<dl><dt>Кадров в первой оценённой серии</dt><dd>{{ explanation.count }}</dd><dt>Начало / конец этой серии, с</dt><dd>{{ explanation.start }} / {{ explanation.end }}</dd><dt>Длительность этой серии</dt><dd>{{ explanation.duration }} с</dd><dt>Всего срабатываний в карточке</dt><dd>{{ event.count }}</dd></dl>
+{% if event.count>1 %}<p>Объяснение относится к первому из {{ event.count }} срабатываний. Последующие оценки могли иметь другой состав и интервалы; весь контекст карточки не выдаётся за одну регулярную серию.</p>{% endif %}
+<details><summary>Интервалы первой оценки</summary><p>{{ explanation.intervals|join('; ') }} с</p><p>Кадры: {{ explanation.first_frames|join(', ') }}.</p></details>{% endif %}
+<p>Наблюдённый передатчик {{ event.transmitter }} → получатель {{ event.receiver }}.</p>
+<p>В сохранённом evidence: {{ retry_evidence.frames }} кадров; {% if retry_evidence.with_metadata %}с флагом Retry — {{ retry_evidence.retry_flagged }}, совпавших повторов — {{ retry_evidence.matched if retry_evidence.matched is not none else 'неизвестно' }}. Метаданные Retry доступны у {{ retry_evidence.with_metadata }} кадров; статус учёта записан у {{ retry_evidence.assessed }}.{% else %}метаданные повторов неизвестны, нужен новый replay.{% endif %} Счётчики относятся к сохранённым ссылкам, а не ко всему эфиру.</p>
+<h2>Ручное рассмотрение</h2><p><strong>{{ 'Просмотрено' if event.resolved else 'Ожидает рассмотрения' }}</strong></p><p>Отметка означает только ознакомление. Она не подтверждает атаку, безопасность или ложную тревогу.</p>
+{% if not event.resolved %}<form action="{{ url_for('close_event',eid=event.id) }}" method="post"><input type="hidden" name="csrf" value="{{ session.csrf }}"><button>Отметить как просмотренное</button></form>{% endif %}
+{% for review in reviews %}<p>Отметка ознакомления сохранена · запись {{ review.id }}.</p>{% endfor %}</section>
+{{ warning(quality,record.status) }}
+{% if support and support.evidence_limited %}<p class="notice">Evidence этой карточки ограничен. Показанные ссылки не являются полным контекстом; исходная запись сохранена.</p>{% endif %}
+<section><h2>Evidence: исходные кадры</h2><p>Сохранено ссылок: {{ evidence_total }}. На странице до 100. «Первая оценённая серия» — точное основание объяснения; «последующая оценка» — участник другой положительной оценки; «контекст» — не доказанный участник оценки.</p>{{ frames_table(frames) }}
+<nav>{% if number>1 %}<a href="{{ url_for('view_event',eid=event.id,evidence_page=number-1) }}">Предыдущие evidence-кадры</a>{% endif %}{% if more %}<a href="{{ url_for('view_event',eid=event.id,evidence_page=number+1) }}">Следующие evidence-кадры</a>{% endif %}</nav></section>
+<section><details><summary>Технические сведения об индикаторе</summary><p>Версия правила: <code>{{ event.rule_version }}</code>. Подтип {{ event.subtype }}. BSSID {{ event.bssid }}.</p><p>Первое / последнее срабатывание: {{ event.start }} / {{ event.last }}. Всего: {{ event.count }}.</p></details>{{ technical(record) }}</section>
+{% elif page=='frame' %}<a href="{{ url_for('view_session',sid=record.id) }}">Вернуться к сессии</a><h1>Исходный кадр {{ frame_number }}</h1><section>
+{% if frame %}<h2>{{ kind(frame.subtype) }} / subtype {{ frame.subtype }}</h2><p>Код причины (reason): <strong>{{ frame.reason_code if frame.reason_code is not none else 'неизвестен' }}</strong>. {{ reason_text.get(frame.reason_status,frame.reason_status) }}.</p>
+<p>Sequence: {{ frame.get('sequence_number') if frame.get('sequence_number') is not none else 'неизвестен' }}; fragment: {{ frame.get('fragment_number') if frame.get('fragment_number') is not none else 'неизвестен' }}; Retry: {{ 'да' if frame.get('retry') is sameas true else 'нет' if frame.get('retry') is sameas false else 'неизвестен' }}.</p>
+{% if frame.get('retry_of_frame') %}<p>Совпадение с <a href="{{ url_for('view_frame',sid=record.id,number=frame.retry_of_frame) }}">исходным кадром {{ frame.retry_of_frame }}</a> по ограниченной политике сопоставления; это не доказательство физической идентичности.</p>{% endif %}
+<p>{% if frame.reason_status!='observed' %}<strong>Не оценён этим правилом.</strong>{% else %}Доступен для оценки серии, но сам по себе не доказывает атаку.{% endif %}</p>{% else %}<p>Этот подтип текущим правилом не оценивается.</p>{% endif %}
+<p>Хеш исходного файла проверен.</p>{{ technical(record) }}</section><section>
+{% if output_limited %}<p class="notice">Вывод кадра ограничен: hex показывает первые 4096 байт; полный текстовый разбор доступен только для кадров до 16 KiB. Это ограничение просмотра, не доказательство полноты анализа. Полные байты доступны в исходном файле.</p>{% endif %}
+<h2>Разбор исходного кадра</h2><pre>{{ decoded }}</pre><h2>Исходные байты (hex)</h2><pre>{{ raw_hex }}</pre></section>
+{% elif page=='error' %}<h1>Не удалось выполнить действие</h1><p>{{ error }}</p><a href="{{ url_for('home') }}">Вернуться к записям</a>{% endif %}
+</main></body></html>
