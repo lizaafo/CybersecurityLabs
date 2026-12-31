@@ -29,6 +29,28 @@ The burst uses 5, 40 and 5 users for 10, 15 and 20 seconds. The surge extends th
 
 Both settings use the Stage 1 engine and burst. The first pair runs `custom_before_1` then `custom_after_1`. The second runs `custom_after_2` then `custom_before_2` to reduce bias from run order. I compare mean peak lag, observed batch size, p95 and busy time. I check that admitted EPS differs by at most 5% within each pair. That tolerance is my experimental choice. A zero baseline makes percentage reduction undefined. Two repeats per setting give a descriptive comparison.
 
+## A late alert during warm-up
+
+The manual run started with five users and switched to 40 after 20.02 s. Tile 5 of the course dashboard showed **13.96% busy time** and **11% CPU** in the peak interval beginning at 09:31:15 local time. The warm-up dashboard showed 275 ms end-to-end p95. One of its 1,738 logged alerts still arrived late.
+
+At 09:31:31.791, the detector flagged a synthetic login by `user_079` on `win-10`. The event carried the attack label, a T1110 Brute Force tag and an anomaly score of 0.09558. The tag describes the scenario assigned by the teaching pipeline.
+
+| ClickStack measurement | Time |
+| --- | ---: |
+| Producer timestamp to worker receipt, including transport and batch collection | 1,434.68 ms |
+| End to end, from production to scoring | 1,444.16 ms |
+| Worker span for the 40-event batch | 14.646 ms |
+| Inference inside that span | 7.176 ms |
+
+The event exceeded one second before the worker even received it. The worker span includes telemetry after scoring, so adding its whole duration to queue wait would overstate the event’s end-to-end latency.
+
+<details>
+<summary>Match this synthetic alert to its worker batch</summary>
+
+Search Logs for event `1f1194b4-f9e6-4051-a0bb-dcfce20af0b4` in `warmup`. The matching trace is `8acaae5fe5fbad7702faae818d047230` and the worker span ID is `1685fbd933bfb83a`. All dashboard times are from 31 December 2026, UTC+2.
+
+</details>
+
 ## Results
 
 <!-- BEGIN LAB5 STREAM RESULTS -->
@@ -48,14 +70,14 @@ The [full offline benchmark](offline/course.csv) used the course timing loop wit
 
 The one-thread Treelite benchmark reached 23,337.8 EPS with 16 rows, slightly above its throughput at 64 rows. Throughput depends on batch size, and a larger cap does not guarantee a larger actual batch.
 
-The manual run used Treelite with one worker and a cap of 64. The target changed from 5 to 40 users 20.02 seconds after startup. All 5,618 POSTs succeeded. The worker scored 5,618 events. ClickStack showed 1,738 alerts and 30 flagged synthetic hosts.
+The manual run used Treelite with one worker and a cap of 64. All 5,618 POSTs succeeded. The worker scored 5,618 events. The alerts covered 30 synthetic hosts.
 
 | Users | Interval after start | POSTs | RPS | HTTP p95 |
 | ---: | --- | ---: | ---: | ---: |
 | 5 | 5–18 s | 325 | 25.00 | 29 ms |
 | 40 | 32–49 s | 3,083 | 181.35 | 270 ms |
 
-On tile 5, the peak interval at 09:31:15 local time showed 13.96% worker utilization and 11% process CPU. The dashboard reported 275 ms end-to-end p95 for the warm-up. These are dashboard observations. The course export applies its own aggregation to evaluate the SLA.
+The 40-user phase reached 90.7% of the 200 RPS target. Each user waits for a response before issuing the next POST. The HTTP p95 at this setting exceeded the 200 ms request interval.
 
 ### Reference runs through Stage 4
 
