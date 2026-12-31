@@ -1,0 +1,1 @@
+event_id,session_id,capture_group_id,scenario_id,event_time_utc,event_time_lower_utc,event_time_upper_utc,recorded_at_utc,clock_source,time_uncertainty_seconds,event_kind,actor_id,action,observed_outcome,source,evidence_path,observer_id,notes

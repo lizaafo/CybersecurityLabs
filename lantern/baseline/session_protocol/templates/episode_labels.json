@@ -1,0 +1,31 @@
+{
+  "schema_version": "lantern-episode-evaluation-v1",
+  "is_template": true,
+  "origin": "external",
+  "capture_group_id": null,
+  "source_pcap_sha256": null,
+  "frozen_before_replay": false,
+  "time_basis": "unix_seconds_utc",
+  "clock_verified": false,
+  "clock_reference": null,
+  "clock_error_seconds": null,
+  "max_total_uncertainty_seconds": "0.25",
+  "late_grace_seconds": "1",
+  "episodes": [
+    {
+      "episode_id": null,
+      "label": "unknown",
+      "action_status": "unknown",
+      "benign_control_verified": false,
+      "coverage": "unknown",
+      "coverage_reference": null,
+      "start": null,
+      "end": null,
+      "time_uncertainty_seconds": null,
+      "subtypes": [10, 12],
+      "targets": [{"transmitter": null, "receiver": null, "bssid": null}],
+      "evidence_kind": null,
+      "evidence_reference": null
+    }
+  ]
+}
