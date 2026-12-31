@@ -1,0 +1,5 @@
+-r requirements.txt
+Flask-JWT-Extended==4.7.1
+Flask-SQLAlchemy==3.1.1
+Flask-Bcrypt==1.0.1
+psutil==6.1.1
