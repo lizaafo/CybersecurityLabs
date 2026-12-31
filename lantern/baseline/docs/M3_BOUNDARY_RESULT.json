@@ -1,0 +1,7 @@
+{
+  "scenario": "import → upload → replay → evidence → review; legacy main guard",
+  "prohibited_operations_attempted": [],
+  "writes_confined_to_temporary_data": true,
+  "source_fixture_unchanged": true,
+  "real_devices_or_listening_socket_used": false
+}
