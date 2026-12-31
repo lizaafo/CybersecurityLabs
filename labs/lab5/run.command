@@ -11,6 +11,14 @@ if [[ -f .env || -n "${DOCKER_HOST:-}" ]]; then
     exit 1
 fi
 uv sync --locked --extra dev
+# On Apple Silicon the locked sklearn wheel already ships the OpenMP runtime.
+# Limit the fallback to this process and its child workers.
+if [[ "$(uname -s)" == Darwin ]]; then
+    omp=$(.venv/bin/python -c 'import sysconfig; print(sysconfig.get_path("platlib") + "/sklearn/.dylibs")')
+    if [[ -f "$omp/libomp.dylib" ]]; then
+        export DYLD_FALLBACK_LIBRARY_PATH="$omp${DYLD_FALLBACK_LIBRARY_PATH:+:$DYLD_FALLBACK_LIBRARY_PATH}"
+    fi
+fi
 .venv/bin/python -m pytest -q
 .venv/bin/python run_study.py benchmark
 case "$(docker context inspect --format '{{.Endpoints.docker.Host}}')" in
