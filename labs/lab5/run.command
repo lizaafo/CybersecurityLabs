@@ -19,6 +19,9 @@ if [[ "$(uname -s)" == Darwin ]]; then
         export DYLD_FALLBACK_LIBRARY_PATH="$omp${DYLD_FALLBACK_LIBRARY_PATH:+:$DYLD_FALLBACK_LIBRARY_PATH}"
     fi
 fi
+# Python ignores .pth files when macOS marks them hidden in synced folders.
+# Use the exact source tree for the runner, Locust, workers and server.
+export PYTHONPATH="$PWD/src"
 .venv/bin/python -m pytest -q
 .venv/bin/python run_study.py benchmark
 case "$(docker context inspect --format '{{.Endpoints.docker.Host}}')" in
