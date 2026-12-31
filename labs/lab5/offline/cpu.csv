@@ -1,8 +1,0 @@
-engine,batch_size,preprocess_ms,inference_ms,total_ms,ms_per_event,throughput_eps
-sklearn-single,1,1.385,65.319,66.704,66.7038,15.0
-sklearn-single,16,21.834,2655.19,2677.024,167.314,6.0
-sklearn-batch,1,0.029,29.299,29.328,29.3281,34.1
-sklearn-batch,16,0.105,171.916,172.021,10.7513,93.0
-sklearn-batch,64,0.255,84.33,84.585,1.3216,756.6
-sklearn-batch,256,0.961,47.99,48.951,0.1912,5229.8
-sklearn-batch,1024,7.93,101.062,108.991,0.1064,9395.3

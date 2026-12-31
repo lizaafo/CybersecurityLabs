@@ -178,10 +178,3 @@ On `secops.raw.1p`, a consumer group can assign its one partition to only one wo
 ### 7. What surprised me, and what would I change at ten times the traffic?
 
 I expected the worker to need nearly full batches. It averaged only **12.24 and 10.20 rows** with a cap of 64, yet both runs drained in under 1.4 seconds. At ten times the target burst, about 2,000 EPS, I would first move to a four-partition topic and compare one worker with four on that same topic, keeping the cap at 64. I would raise the load in steps and track actual arrivals, recovery and late alerts. Stage 4 tested a different engine and workload, so it cannot establish capacity for this burst.
-
-<details>
-<summary>Earlier CPU pilot and scope</summary>
-
-Before the streaming runs, I timed 64 fixed synthetic events in six alternating pairs. The median ratio of 64 separate calls to a batched call was 56.18×. This pilot used pandas 3.1.1 outside the course lock. I excluded it from all course tables and SLA decisions. [Timings](offline/paired.csv) · [Environment](offline/summary.json) · [Method](offline_cpu.py).
-
-</details>
