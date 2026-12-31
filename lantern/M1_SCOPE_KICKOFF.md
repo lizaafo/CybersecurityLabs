@@ -4,7 +4,7 @@
 **Course:** Introduction to AI-Based Cybersecurity, HIT, Fall 2026  
 **Team:** 6 · Elizabetha Afonin (individual project)  
 **Topic in the course tracker:** WiFi intrusion detection  
-**Status:** scope and kickoff evidence prepared; the course tracker lists the topic and repository. Formal milestone acceptance is for the instructor to record; no approval date is asserted.
+**Status** · The 30 December 2026 course review marked M1 complete.
 
 ## Use case and research question
 
