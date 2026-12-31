@@ -20,3 +20,4 @@ The current prototype reads a saved Wi-Fi capture and groups disconnect frames f
 | [2](labs/lab2/) | Login anomalies · Isolation Forest vs. autoencoder | [Notebook](labs/lab2/AnomalyDetectionComparison.ipynb) · [Colab](https://colab.research.google.com/github/lizaafo/CybersecurityLabs/blob/main/labs/lab2/AnomalyDetectionComparison.ipynb) |
 | [2a](labs/lab2a/) | Morpheus Lite · Human review of a login alert | [Report (PDF)](labs/lab2a/Lab2A_Morpheus_Lite_Report.pdf) |
 | [4](labs/lab4/) | Campus Compass · Two-agent student assistant | [Agent design](labs/lab4/AGENT.md) · [Live dialogues](labs/lab4/evidence/codex-live-transcripts.json) |
+| [5](labs/lab5/) | Accelerated AI · Alert latency under load | [Report](labs/lab5/REPORT.md) · [Run comparison (CSV)](labs/lab5/exports/lab5_comparison.csv) |

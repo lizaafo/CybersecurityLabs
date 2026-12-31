@@ -1,0 +1,29 @@
+{
+  "source": "melofon/HIT-ai-cybersecurity-labs@e4522c9283c5d98a0788617e262c864a72255e29",
+  "sla": {"sla_p95_ms": 1000, "sla_lag": 500},
+  "defaults": {
+    "target_topic": "secops.raw.1p", "produce_batch": 1, "requests_per_user": 5,
+    "attack_percent": 30, "threads": 1, "workers": 1, "enrich_ms": 0,
+    "max_batch_size": 64, "max_wait_ms": 15, "trace_sample_rate": 0.1, "drain_seconds": 15
+  },
+  "profiles": {
+    "columns": ["end_second", "target_users", "spawn_rate"],
+    "manual": [[20, 5, 5], [50, 40, 5]],
+    "manual_note": "Edit to 40 users after 20 seconds. At 50 seconds collect dashboard evidence before stopping. Record the actual times.",
+    "burst": [[10, 5, 5], [25, 40, 20], [45, 5, 20]],
+    "attack_surge": [[10, 5, 5], [40, 40, 20], [55, 5, 20]]
+  },
+  "runs": [
+    {"run_id": "warmup", "shape": "manual", "engine": "treelite", "batch_size": 64},
+    {"run_id": "exp0_baseline", "shape": "burst", "engine": "sklearn-single", "batch_size": 1},
+    {"run_id": "exp1_batch", "shape": "burst", "engine": "sklearn-batch", "batch_size": 64},
+    {"run_id": "exp2_treelite", "shape": "burst", "engine": "treelite", "batch_size": 64},
+    {"run_id": "exp3_one_worker", "shape": "attack_surge", "engine": "treelite", "batch_size": 16, "target_topic": "secops.raw.4p", "produce_batch": 5, "workers": 1, "enrich_ms": 2},
+    {"run_id": "exp4_scaled", "shape": "attack_surge", "engine": "treelite", "batch_size": 16, "target_topic": "secops.raw.4p", "produce_batch": 5, "workers": 4, "enrich_ms": 2},
+    {"run_id": "exp5_dynbatch", "shape": "attack_surge", "engine": "remote", "batch_size": 16, "target_topic": "secops.raw.4p", "produce_batch": 5, "workers": 4, "enrich_ms": 2},
+    {"run_id": "custom_before_1", "shape": "burst", "engine": "sklearn-batch", "batch_size": 1},
+    {"run_id": "custom_after_1", "shape": "burst", "engine": "sklearn-batch", "batch_size": 64},
+    {"run_id": "custom_after_2", "shape": "burst", "engine": "sklearn-batch", "batch_size": 64},
+    {"run_id": "custom_before_2", "shape": "burst", "engine": "sklearn-batch", "batch_size": 1}
+  ]
+}
