@@ -56,7 +56,8 @@ def benchmark(settings):
     print(table.to_string(index=False))
     cpu = platform.processor() or platform.machine()
     if sys.platform == "darwin":
-        cpu = subprocess.check_output(["sysctl", "-n", "machdep.cpu.brand_string"], text=True).strip()
+        cpu = subprocess.run(["sysctl", "-n", "machdep.cpu.brand_string"], text=True,
+                             capture_output=True).stdout.strip() or platform.machine()
     write(path, dict(lock=lock, models=fingerprints(), training=meta, cpu=cpu,
                      cores=psutil.cpu_count(logical=False), logical=os.cpu_count(),
                      ram_gib=round(psutil.virtual_memory().total / 2**30, 1),

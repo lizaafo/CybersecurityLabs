@@ -1,104 +1,65 @@
-# Lab 5 · How much does batching alone help detection under load?
+# Lab 5 · Can a larger worker batch keep security alerts on time?
 
 Elizabetha Afonin · HIT · Introduction to AI-Based Cybersecurity
 
-**Working draft.** The offline sklearn measurements are complete. Treelite and the streaming runs are pending. All measured results below come from the local CPU experiment.
+I changed the maximum worker batch from 1 to 64 while keeping the encoder, model, event source and consumer count fixed. This separates the effect of the batch cap from the other changes between the first two reference stages.
 
-## Environment and procedure
+## Environment and method
 
-The course code is [revision e4522c9](https://github.com/melofon/HIT-ai-cybersecurity-labs/tree/e4522c9283c5d98a0788617e262c864a72255e29/labs/lab5%20Accelerated%20AI). The preliminary CPU test used macOS 27.2.1, an eight-core Apple M3 and 16 GB of RAM. The available Python 3.13.2 environment had scikit-learn 1.9.1, NumPy 2.5.5 and pandas 3.1.1. The course project requires pandas below 3. Its locked environment was unavailable for this measurement.
+Apple M3, eight cores, 16 GiB RAM, macOS 27.2.1, Python 3.13.2. The [course environment](uv.lock) uses scikit-learn 1.10.0, Treelite 4.8.1 and Locust 2.48.0. The [reproduction steps](README.md) use the [HIT implementation](https://github.com/melofon/HIT-ai-cybersecurity-labs/blob/7107014f98397cccfb4ff2c35374a6cb1da566b8/labs/lab5%20Accelerated%20AI/STUDENT_GUIDE.md).
 
-[Run plan](run_plan.json) lists the settings in execution order. `python3 lab5_report.py --plan` expands the defaults for the Locust form. Each run needs a fresh ID, and the previous workers must finish before the next run starts. A run ID labels data. It does not set any parameters.
+The course generator produced 4,000 normal and 350 anomalous examples. A stratified split assigned 3,262 examples to training and 1,088 to testing. Training used seed 42, 250 trees and contamination 0.08. The held-out synthetic F1 was 1.0000. The largest absolute difference between sklearn and Treelite scores in the conversion check was 2.98 × 10⁻⁹. The generator uses distinct device and city lists for some anomalies. This score cannot establish performance on real traffic or the timeliness of alerts.
 
-The planned rate is 5 requests per second per user, with a compromised-user weight of 30%. The settings use one Treelite thread, 10% trace sampling and a 15-second drain limit. The shared server can combine up to 64 rows within a 15 ms window in the reference configuration.
+The [run plan](run_plan.json) fixes five POSTs per user per second, a 30% compromised-user weight, one inference thread, 10% trace sampling and a 15-second drain limit. Each run starts a new consumer group at the end of the topic. The course SLA requires both end-to-end p95 ≤ 1,000 ms and peak lag ≤ 500 events.
 
-## Preliminary CPU measurements
+| Reference run | Load and scoring change | Reason |
+| --- | --- | --- |
+| exp0_baseline | Burst, one event per POST, one partition, one sklearn-single worker | Measure the queue when the full pipeline scores one event at a time. |
+| exp1_batch | Same burst, sklearn-batch, cap 64 | Share a model call across rows and use the fast encoder. |
+| exp2_treelite | Same cap and encoder, single-thread Treelite | Isolate the change in model runtime. |
+| exp3_one_worker | Longer surge, five events per POST, four partitions, cap 16, one worker, 2 ms lookup per event | Test a blocking operation at a target peak of 1,000 EPS. |
+| exp4_scaled | Four workers with the same lookup and surge | Overlap lookups on separate partitions. |
+| exp5_dynbatch | Four workers, shared server, 64 rows or 15 ms per server batch | Compare request merging with the cost of a round trip. |
 
-A single sklearn-batch call scored the same 64 events faster than 64 separate calls in all six pairs. The median **within-pair speedup was 56.18×**. I alternated which setting ran first and used the same fitted forest, encoder and inputs. Every score and prediction matched the single-event reference for this block.
+The burst uses 5, 40 and 5 users for 10, 15 and 20 seconds. The surge extends the middle phase to 30 seconds and ends with 15 seconds at five users. A POST can carry several events. The producer rate, consumer cap and server batch size refer to different points in the pipeline.
 
-| Calls for the same 64 events | Median elapsed time | Observed range |
-| --- | ---: | ---: |
-| 64 calls of one event | 1,034.74 ms | 726.01–1,361.23 ms |
-| One call of 64 events | 17.53 ms | 15.96–18.58 ms |
+## Controlled experiment design
 
-The [paired timings](offline/paired.csv) include Python call overhead. For each pair, I divided the time for 64 calls by the time for one call, then took the median of the six ratios. These are repeated timings of a fixed block. They measure the benefit of sharing work across a full batch. A real worker may receive fewer events and must wait for them to arrive.
+**Hypothesis.** Sharing a scoring call across multiple events will reduce the mean of the two peak lag measurements by at least 50% when the cap rises from 1 to 64.
 
-The separate [course timing loop](offline/cpu.csv) gave 15.0 EPS for sklearn-single at size 1, and 34.1 and 756.6 EPS for sklearn-batch at sizes 1 and 64. It adds the median preparation and inference times from two or five repeats, respectively. Timings varied substantially between this loop and the later paired measurements. Absolute capacity needs rechecking on an idle machine in the course environment.
+Both settings use the Stage 1 engine and burst. The first pair runs `custom_before_1` then `custom_after_1`. The second runs `custom_after_2` then `custom_before_2` to reduce bias from run order. I compare mean peak lag, observed batch size, p95 and busy time. I check that admitted EPS differs by at most 5% within each pair. That tolerance is my experimental choice. A zero baseline makes percentage reduction undefined. Two repeats per setting give a descriptive comparison.
 
-[Training results](offline/summary.json) cover 3,262 training rows and 1,088 held-out rows from the course generator. The sklearn pipeline and fast encoder agreed on all 1,088 decisions. Synthetic anomalies draw from separate city and device lists, so perfect classification on this split says little about real traffic.
-
-To reproduce the offline subset, run `python3 offline_cpu.py` in this directory with the versions above. The [script](offline_cpu.py) uses the supplied event generator and keeps the fitted model in memory. The [tests](tests/test_offline_cpu.py) compare both scoring methods, training code and timing loop against the course source. This experiment cannot measure queue lag, end-to-end p95 or SLA compliance.
-
-## Tools warm-up
-
-The offline benchmark measures CPU scoring throughput without the stream. The manual run uses Treelite, one worker, a batch cap of 64 and one event per POST. The plan starts at five users, moves to 40 after 20 seconds, and allows at least 30 seconds at the second setting before collecting the dashboard evidence.
-
-| Evidence to collect | Source |
-| --- | --- |
-| Repeat sklearn in the course environment and measure one-thread Treelite EPS for 64 rows | Offline benchmark |
-| RPS, failure rate and HTTP p95 for both user counts | Locust charts |
-| Peak utilization, average lag and scored EPS over the same stable interval | ClickStack metrics |
-| One alert's event ID, host, user, technique, score, label and queue delay | ClickStack logs |
-| Batch duration for that event | Worker trace |
-| Verdict, p95 and lag compared with both limits | Streamlit full-run export |
-
-## Reference experiments
-
-| Run | What changes and why |
-| --- | --- |
-| exp0_baseline | Score each event through the full sklearn pipeline to measure backlog under a burst. |
-| exp1_batch | Use a faster encoder and a single scoring call for up to 64 events. The custom experiment isolates the batch cap. |
-| exp2_treelite | Keep the fast encoder and batch cap, then use Treelite to measure the change in inference cost. |
-| exp3_one_worker | Raise the target peak to 1,000 events/s with five events per POST. Add 2 ms of blocking lookup time per event on a four-partition topic with a cap of 16. |
-| exp4_scaled | Increase from one to four workers to overlap the blocking lookups across partitions. |
-| exp5_dynbatch | Replace local scoring with a shared model server. During the peak, record requests and batches from its health endpoint to check whether it merges calls. |
-
-## Controlled experiment
-
-The first two reference stages change the encoder, scoring calls and batch size together. How much can the batch cap alone reduce queue growth?
-
-**Hypothesis.** Raising the cap from 1 to 64 with the same sklearn-batch engine will reduce mean peak lag across two runs by at least 50% because a single scoring call can serve several events. A zero baseline would make that percentage undefined. Peak utilization, actual mean batch size and end-to-end p95 will show whether the change helps or introduces additional waiting.
-
-Each pair uses the Stage 1 burst with the same topic, producer settings, engine and worker count. The first pair runs cap 1 then 64. The second reverses the order to reduce bias from a warmer machine. Two repeats per setting support a descriptive comparison. Measured arrival rates should be checked for differences before interpreting the effect.
-
-## Measurements
+## Results
 
 <!-- BEGIN LAB5 STREAM RESULTS -->
 
-No streaming export has been validated. The comparison tables and hypothesis verdict are pending.
+**Partial results.** The course CPU benchmark is complete. The streaming measurements, ClickStack figures and conclusions about queue performance are pending.
+
+### Tools warm-up
+
+The [full offline benchmark](offline/course.csv) used the course timing loop with seed 123, two repeats for sklearn-single and five for the other engines. Throughput uses the sum of median preparation and median inference times for each batch.
+
+| Engine | Rows | Preparation (ms) | Inference (ms) | Events/s |
+| --- | ---: | ---: | ---: | ---: |
+| sklearn-single | 1 | 0.474 | 32.910 | 30.0 |
+| sklearn-batch | 64 | 0.198 | 13.724 | 4,597.0 |
+| Treelite, one thread | 64 | 0.140 | 2.723 | 22,358.1 |
+| Treelite, automatic | 64 | 0.200 | 1.807 | 31,881.1 |
+
+The one-thread Treelite benchmark reached 23,337.8 EPS with 16 rows, slightly above its throughput at 64 rows. Throughput depends on batch size, and a larger cap does not guarantee a larger actual batch.
+
+### Analysis
+
+1. **Asynchronous ingestion.** A successful POST means that the broker accepted a write. Queueing, processing and alert logging follow. A fast HTTP response can coincide with a late alert.
+2. **Little’s Law.** During a stable interval at 40 users, use mean lag divided by mean scored EPS over the same four-second bins, including zeros. A burst peak divided by a run-wide rate mixes different times and cannot estimate a percentile.
+3. **Batching and compilation.** Offline inference per row fell from 32.9100 ms to 0.2144 ms, then 0.0425 ms for the first three configurations above. The first transition also changes encoding and removes a repeated model call. Streaming data must establish which step saves more under load.
+4. **Amdahl’s Law.** For Treelite auto at 64 rows, preparation occupied 0.200 / 2.007 ≈ 9.97% of the batch. Eliminating all inference would give at most 2.007 / 0.200 ≈ 10.04× speedup. In Stage 3 the blocking lookup alone caps one worker at 1,000 / 2 = 500 EPS, half the target peak, even with instant inference.
+5. **Model server.** The remote timer includes serialization, HTTP and the server batching window. A shared model can be useful when combining requests offsets those costs or workers share scarce accelerator memory.
+6. **Partitions and threads.** One partition can feed only one active consumer in a group. Three of four workers would be idle. One thread per worker limits CPU oversubscription.
+7. **Scaling.** The next change at ten times the traffic depends on measured queue recovery, late alerts and realized batch size in both pairs.
 
 <!-- END LAB5 STREAM RESULTS -->
 
-To refresh the tables after collecting the 11 runs, save the course export as `exports/lab5_comparison.csv`. Preview it with `python3 lab5_report.py`, then use `python3 lab5_report.py --write`. The check covers IDs, configuration, counts and SLA arithmetic. The CSV alone cannot verify run duration, reused IDs merged by ClickHouse, or screenshot provenance.
+## Earlier CPU pilot
 
-## Evidence and interpretation
-
-The required figures are the Stage 0 dashboard, the three-service trace from Stage 5 and a dashboard from the custom experiment. Check late alerts separately, compare unique logged event IDs with the model alert counter, and inspect a delayed host. No screenshots or host-level observations have been supplied yet.
-
-### 1. Asynchronous ingestion
-
-The HTTP acknowledgement ends before the worker scores an event. Even when every POST succeeds, the queue can grow if arrival EPS exceeds scoring EPS. Compare Stage 0 HTTP p95 and failures with the lag and end-to-end p95.
-
-### 2. Little’s Law
-
-For a stable warm-up interval, divide mean queue depth by mean scored events per second over the same interval. This estimates mean waiting time in seconds. Mixing burst peak lag with run-wide average throughput does not estimate a latency percentile.
-
-### 3. Batching and compilation
-
-The larger of the two inference-time reductions is an empirical question. The first transition also removes duplicate scoring and changes feature preparation. Compare the streaming results with the offline benchmark and the two controlled pairs before attributing the difference to batching.
-
-### 4. Amdahl’s Law
-
-For Treelite in automatic thread mode at 64 rows, the preparation share is preparation time divided by total time. The ideal speedup from eliminating inference is the reciprocal of this share. Stage 3 has a separate ceiling of 500 events/s per worker from the 2 ms lookup alone, even with instant model scoring.
-
-### 5. Shared model server
-
-Stage 5 includes serialization, HTTP and time waiting for other requests in worker-side inference time. Stage 4 performs local scoring. A server can still help when expensive models share accelerator memory or large batches offset the added delay. Check the server request and batch counters before crediting any gain to merging.
-
-### 6. Partitions and threads
-
-Within one consumer group, a single partition can supply only one worker at a time. The other three would be idle. A single inference thread per worker limits CPU oversubscription when four workers run concurrently.
-
-### 7. Scaling further
-
-The first change at ten times the traffic depends on the observed bottleneck. Check arrival and scored EPS, lag recovery and late alerts together. A conclusion about the custom experiment requires both measured pairs.
+Before the streaming study, I timed 64 fixed synthetic events in six alternating pairs. One batched call was faster than 64 separate calls in all six pairs. The median within-pair ratio was 56.18×. This pilot used pandas 3.1.1 outside the course lock. It motivated the hypothesis and is excluded from the course measurements and SLA decisions. [Timings](offline/paired.csv) · [Environment](offline/summary.json) · [Method](offline_cpu.py).
