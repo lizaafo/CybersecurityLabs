@@ -1,0 +1,26 @@
+{
+  "origin": "synthetic",
+  "purpose": "implementation checks, not detection effectiveness",
+  "files": [
+    {
+      "name": "disassoc_single.pcap",
+      "sha256": "8f1767e34d0ecf1be78bc88fa7a336f69be88dde921825fbd3205993b5d64802",
+      "frames": 1
+    },
+    {
+      "name": "disassoc_series.pcap",
+      "sha256": "7ebd5e6cc87f71483f7cb39db187c382bd920d08a160e83a260ddd80c5bd53df",
+      "frames": 3
+    },
+    {
+      "name": "disassoc_incomplete.pcap",
+      "sha256": "6dc32b615391305b7123308ec03ef4cdca404af66f92cc61432ffc31660a6a15",
+      "frames": 3
+    },
+    {
+      "name": "mixed_subtypes.pcap",
+      "sha256": "cc1d22344e239a87bf41914047d4ce22bf910d9d3ea81456a9ca43315ff41554",
+      "frames": 6
+    }
+  ]
+}

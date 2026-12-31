@@ -1,0 +1,13 @@
+{
+  "origin": "synthetic",
+  "purpose": "one observed original plus nine retry candidates; not an attack dataset",
+  "files": [
+    {
+      "name": "retry_burst.pcap",
+      "sha256": "735589a0e2a36daeed7f1f6d27ccf99d06c42e9e980c72ae08e24a4cb59ce59d",
+      "frames": 10,
+      "retry_flagged_frames": 9,
+      "sequence_number": 1234
+    }
+  ]
+}

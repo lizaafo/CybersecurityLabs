@@ -1,0 +1,46 @@
+{
+  "origin": "synthetic",
+  "purpose": "implementation checks only; no IDS effectiveness claim",
+  "files": [
+    {
+      "name": "regular.pcap",
+      "sha256": "054ff93a65d9b03d13b44f90388511e3a2b89ad1628c2327266683307d37be82",
+      "timestamps": [
+        100,
+        100.05,
+        100.1
+      ],
+      "scenario": "regular"
+    },
+    {
+      "name": "gaps.pcap",
+      "sha256": "ab653d35db17e21b6820d95a325af1bd1b4e62bb8ed7e2819dc8009e885778c2",
+      "timestamps": [
+        100,
+        200,
+        300
+      ],
+      "scenario": "regular"
+    },
+    {
+      "name": "missing.pcap",
+      "sha256": "c59671f1766d309221dad48cccb3d2bb427892ba376513cfe0b224e8ee801a55",
+      "timestamps": [
+        100,
+        100.05,
+        100.1
+      ],
+      "scenario": "missing"
+    },
+    {
+      "name": "protected.pcap",
+      "sha256": "b63697f064e2becbc0592c4014ce97013922c69c18d833cd95ee7b8d4958347c",
+      "timestamps": [
+        100,
+        100.05,
+        100.1
+      ],
+      "scenario": "protected"
+    }
+  ]
+}
